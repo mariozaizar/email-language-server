@@ -1,0 +1,44 @@
+name: Bug report
+description: Report LSP protocol bugs, outline/folding issues, hover errors, or code action bugs
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting an issue!
+        **Security vulnerabilities** should not be reported here — please use [GitHub Private Vulnerability Reporting](https://github.com/mariozaizar/email-language-server/security/advisories/new) instead.
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the bug and what you expected the language server to return or do instead.
+      placeholder: e.g. Base64 hover fails on a specific MIME part, or Save Attachment doesn't extract the filename.
+    validations:
+      required: true
+
+  - type: textarea
+    id: sample
+    attributes:
+      label: Minimal email sample
+      description: Paste a minimal, sanitized `.eml` or `.mbox` snippet that reproduces the issue (remove any private data).
+      render: email
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Version & Environment
+      description: Include your OS, Node.js version, editor client (e.g. Zed), and `email-language-server` version or commit SHA.
+      placeholder: e.g. email-language-server v0.0.1, Node 22, Zed, macOS 15
+    validations:
+      required: true
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      description: Relevant LSP logs, stack traces, or screenshots.
+    validations:
+      required: false
