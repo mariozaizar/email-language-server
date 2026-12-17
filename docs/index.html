@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <script>
+      try {
+        const stored = localStorage.getItem('color-scheme');
+        if (stored === 'light' || stored === 'dark') {
+          document.querySelector('meta[name="color-scheme"]').content = stored;
+        }
+      } catch (_) {}
+    </script>
+    <title>email-language-server — Editor-agnostic email Language Server</title>
+    <meta
+      name="description"
+      content="Zero-runtime-dependency LSP server for raw email files (.eml, .mbox, .mbx, .mboxz, .msg) with outline navigation, folding, hover previews, MIME transforms, and sanitized HTML preview."
+    >
+    <link rel="icon" type="image/png" href="images/icon.png">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="email-language-server — Editor-agnostic email Language Server">
+    <meta
+      property="og:description"
+      content="Zero-runtime-dependency LSP server for RFC 5322, MIME, and MBOX email files with outline navigation, folding, hover previews, transforms, and sanitized HTML preview."
+    >
+    <meta property="og:url" content="https://mariozaizar.github.io/email-language-server/">
+    <meta property="og:image" content="https://mariozaizar.github.io/email-language-server/images/social.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="email-language-server — Editor-agnostic email Language Server">
+    <meta
+      name="twitter:description"
+      content="Zero-runtime-dependency LSP server for RFC 5322, MIME, and MBOX email files with outline navigation, folding, hover previews, transforms, and sanitized HTML preview."
+    >
+    <meta name="twitter:image" content="https://mariozaizar.github.io/email-language-server/images/social.png">
+    <link rel="stylesheet" href="styles.css">
+    <script src="theme.js" defer></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container nav-bar">
+        <div class="brand">
+          <a
+            class="brand-avatar-link"
+            href="https://mariozaizar.github.io/mariozaizar/"
+            title="Mario Zaizar"
+            aria-label="Mario Zaizar"
+          >
+            <img
+              class="brand-icon theme-img-light"
+              src="https://mariozaizar.github.io/mariozaizar/images/light.png"
+              alt=""
+              width="32"
+              height="32"
+              decoding="async"
+            >
+            <img
+              class="brand-icon theme-img-dark"
+              src="https://mariozaizar.github.io/mariozaizar/images/dark.png"
+              alt=""
+              width="32"
+              height="32"
+              decoding="async"
+            >
+          </a>
+          <a class="brand-name" href="./">email-language-server</a>
+        </div>
+
+        <nav class="nav-actions" aria-label="Primary">
+          <div class="nav-links">
+            <a class="nav-link" href="#ecosystem">Get Started</a>
+            <a
+              class="nav-sponsor"
+              href="https://github.com/sponsors/mariozaizar"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <svg
+                class="sponsor-heart"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path>
+              </svg>
+              <span>Sponsor</span>
+            </a>
+          </div>
+
+          <div class="nav-icons">
+            <button
+              type="button"
+              id="theme-toggle"
+              class="icon-button"
+              title="Toggle color theme"
+            >
+              <span class="theme-option theme-option-to-dark">
+                <svg
+                  class="nav-icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                </svg>
+                <span class="sr-only">Switch to dark theme</span>
+              </span>
+              <span class="theme-option theme-option-to-light">
+                <svg
+                  class="nav-icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <circle cx="12" cy="12" r="4"></circle>
+                  <path d="M12 2v2"></path>
+                  <path d="M12 20v2"></path>
+                  <path d="m4.93 4.93 1.41 1.41"></path>
+                  <path d="m17.66 17.66 1.41 1.41"></path>
+                  <path d="M2 12h2"></path>
+                  <path d="M20 12h2"></path>
+                  <path d="m6.34 17.66-1.41 1.41"></path>
+                  <path d="m19.07 4.93-1.41 1.41"></path>
+                </svg>
+                <span class="sr-only">Switch to light theme</span>
+              </span>
+            </button>
+
+            <a
+              class="icon-button"
+              href="https://github.com/mariozaizar/email-language-server"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="GitHub repository"
+              title="GitHub repository"
+            >
+              <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path
+                  d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2z"
+                ></path>
+              </svg>
+            </a>
+          </div>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="container hero-grid">
+          <div class="hero-copy">
+            <h1 id="hero-title" class="hero-title">
+              Editor-agnostic email <span class="accent-text">language</span>
+            </h1>
+            <p class="hero-lead">
+              A zero-dependency LSP 3.17 server for RFC 5322, MIME, and MBOX email files—bringing
+              outline navigation, folding, hover previews, MIME decoders, and delivery reports to any editor.
+            </p>
+
+            <div class="hero-actions">
+              <a
+                class="button button-primary"
+                href="https://mariozaizar.github.io/zed-email/"
+              >
+                Use with zed-email
+              </a>
+              <a
+                class="button button-secondary"
+                href="https://github.com/mariozaizar/email-language-server/blob/main/INSTALL.md"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Setup CLI and others
+              </a>
+            </div>
+
+            <div class="cli-box" aria-label="Run email-language-server over stdio">
+              <code id="cli-command" class="cli-code">node email-language-server.cjs --stdio</code>
+              <button
+                type="button"
+                id="copy-cli"
+                class="cli-copy"
+                aria-label="Copy CLI command"
+              >
+                Copy
+              </button>
+              <span id="copy-status" class="sr-only" aria-live="polite"></span>
+            </div>
+          </div>
+
+          <div class="hero-media">
+            <div class="lsp-card" role="region" aria-label="email-language-server capabilities overview">
+              <div class="lsp-header">
+                <span class="lsp-dots" aria-hidden="true">
+                  <span></span><span></span><span></span>
+                </span>
+                <span class="lsp-title">LSP 3.17 · JSON-RPC 2.0 over stdio</span>
+              </div>
+              <pre class="lsp-code"><code>{
+  <span class="tok-field">"serverInfo"</span>: { <span class="tok-field">"name"</span>: "email-language-server" },
+  <span class="tok-field">"capabilities"</span>: {
+    <span class="tok-field">"documentSymbolProvider"</span>: true,  <span class="tok-comment">// MIME &amp; MBOX outline</span>
+    <span class="tok-field">"workspaceSymbolProvider"</span>: true, <span class="tok-comment">// Message-ID search</span>
+    <span class="tok-field">"foldingRangeProvider"</span>: true,    <span class="tok-comment">// Headers, parts, Base64</span>
+    <span class="tok-field">"hoverProvider"</span>: true,           <span class="tok-comment">// Dates, RFC 2047, Base64</span>
+    <span class="tok-field">"completionProvider"</span>: true,      <span class="tok-comment">// Live email templates</span>
+    <span class="tok-field">"codeActionProvider"</span>: true,      <span class="tok-comment">// Decode, save, report</span>
+    <span class="tok-field">"executeCommandProvider"</span>: [
+      "email.saveAttachment",
+      "email.generateDeliveryReport",
+      "email.previewInBrowser"
+    ]
+  }
+}</code></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="features" aria-labelledby="features-heading">
+        <div class="container">
+          <div class="features-header">
+            <h2 id="features-heading" class="features-heading">
+              Interactive intelligence for raw email files
+            </h2>
+            <p class="features-subheading">
+              Single-file Node.js bundle with zero runtime dependencies for .eml, .mbox, .mbx, .mboxz, and .msg buffers.
+            </p>
+          </div>
+          <div class="features-grid">
+            <article class="feature-card">
+              <div class="feature-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="8" y1="6" x2="21" y2="6"></line>
+                  <line x1="8" y1="12" x2="21" y2="12"></line>
+                  <line x1="8" y1="18" x2="21" y2="18"></line>
+                  <line x1="3" y1="6" x2="3.01" y2="6"></line>
+                  <line x1="3" y1="12" x2="3.01" y2="12"></line>
+                  <line x1="3" y1="18" x2="3.01" y2="18"></line>
+                </svg>
+              </div>
+              <h3 class="feature-title">Hierarchical outline</h3>
+              <p class="feature-desc">
+                Jump across Message-IDs, multiparts, MIME parts, named attachments, and multi-message MBOX trees via documentSymbol.
+              </p>
+            </article>
+
+            <article class="feature-card">
+              <div class="feature-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+              </div>
+              <h3 class="feature-title">LSP code folding</h3>
+              <p class="feature-desc">
+                Provides real non-indented folding ranges for MBOX messages, header blocks, nested MIME parts, and large Base64 payloads.
+              </p>
+            </article>
+
+            <article class="feature-card">
+              <div class="feature-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+              </div>
+              <h3 class="feature-title">Cross-file Message-ID search</h3>
+              <p class="feature-desc">
+                Locate messages across your workspace by Message-ID using a capped, linear-time header scanner that skips multi-MB attachments.
+              </p>
+            </article>
+
+            <article class="feature-card">
+              <div class="feature-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <polyline points="12 6 12 12 16 14"></polyline>
+                </svg>
+              </div>
+              <h3 class="feature-title">Rich hover previews</h3>
+              <p class="feature-desc">
+                Hover timestamps for local and relative time, RFC 2047 encoded-words for Unicode, and Base64 blocks for text or inline PNG/JPEG/GIF previews.
+              </p>
+            </article>
+
+            <article class="feature-card">
+              <div class="feature-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m5 8 6 6"></path>
+                  <path d="m4 14 6-6 2-3"></path>
+                  <path d="M2 5h12"></path>
+                  <path d="M7 2h1"></path>
+                  <path d="m22 22-5-10-5 10"></path>
+                  <path d="M14 18h6"></path>
+                </svg>
+              </div>
+              <h3 class="feature-title">In-place MIME transforms</h3>
+              <p class="feature-desc">
+                Decode or encode Base64, charset-aware Quoted-Printable, and RFC 2047 headers in place via Code Actions with binary safeguards.
+              </p>
+            </article>
+
+            <article class="feature-card">
+              <div class="feature-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="7 10 12 15 17 10"></polyline>
+                  <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+              </div>
+              <h3 class="feature-title">Safe attachment export</h3>
+              <p class="feature-desc">
+                Extract Base64, Quoted-Printable, or text attachments to sanitized, non-clobbering filenames right alongside the source email.
+              </p>
+            </article>
+
+            <article class="feature-card">
+              <div class="feature-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="6" cy="6" r="3"></circle>
+                  <circle cx="18" cy="18" r="3"></circle>
+                  <path d="M8.59 7.51 15.42 16.49"></path>
+                  <circle cx="18" cy="6" r="3"></circle>
+                  <path d="M9 6h6"></path>
+                </svg>
+              </div>
+              <h3 class="feature-title">Visual delivery reports</h3>
+              <p class="feature-desc">
+                Turn Received: hops into email-delivery-report.md with a relay delay table, clock-skew warnings, Mermaid pie chart, and flowchart.
+              </p>
+            </article>
+
+            <article class="feature-card">
+              <div class="feature-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                </svg>
+              </div>
+              <h3 class="feature-title">Anonymizer &amp; HTML preview</h3>
+              <p class="feature-desc">
+                Consistently anonymize addresses and names without breaking MIME boundaries, insert live-date templates, and preview sanitized HTML safely.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="ecosystem" class="ecosystem" aria-labelledby="ecosystem-heading">
+        <div class="container">
+          <div class="features-header ecosystem-header">
+            <h2 id="ecosystem-heading" class="features-heading">
+              Part of the Email Toolkit ecosystem
+            </h2>
+            <p class="features-subheading">
+              Three focused components working together—use the full stack in Zed, or run email-language-server standalone in any LSP editor.
+            </p>
+          </div>
+
+          <div class="ecosystem-grid">
+            <article class="ecosystem-card">
+              <span class="ecosystem-badge">Grammar &amp; Queries</span>
+              <h3 class="feature-title">tree-sitter-email</h3>
+              <p class="feature-desc">
+                Grammar, Wasm-ready C external scanner, and editor queries for fast syntax trees, highlighting, and embedded injections.
+              </p>
+              <a
+                class="ecosystem-link"
+                href="https://mariozaizar.github.io/tree-sitter-email/"
+              >
+                Explore grammar &rarr;
+              </a>
+            </article>
+
+            <article class="ecosystem-card ecosystem-card-active">
+              <span class="ecosystem-badge">This repository</span>
+              <h3 class="feature-title">email-language-server</h3>
+              <p class="feature-desc">
+                Editor-agnostic LSP server adding outline navigation, LSP folding, hover previews, in-place decoders, attachment export, and delivery reports.
+              </p>
+              <a
+                class="ecosystem-link"
+                href="https://mariozaizar.github.io/email-language-server/"
+              >
+                Explore LSP server &rarr;
+              </a>
+            </article>
+
+            <article class="ecosystem-card">
+              <span class="ecosystem-badge">Recommended Editor</span>
+              <h3 class="feature-title">zed-email</h3>
+              <p class="feature-desc">
+                Thin Zed editor extension that wires tree-sitter-email, email-language-server, and authoring snippets together out of the box.
+              </p>
+              <a
+                class="ecosystem-link"
+                href="https://mariozaizar.github.io/zed-email/"
+              >
+                Visit zed-email &rarr;
+              </a>
+            </article>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-bar">
+        <p class="footer-copy">
+          &copy; 2026
+          <a
+            href="https://mariozaizar.github.io/mariozaizar/"
+          >Mario Zaizar</a>
+          &middot;
+          <a
+            href="https://github.com/mariozaizar/email-language-server/blob/main/LICENSE.md"
+            target="_blank"
+            rel="noopener noreferrer"
+          >MIT License</a>
+        </p>
+        <div class="footer-links">
+          <a
+            href="https://github.com/mariozaizar/email-language-server"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            GitHub
+          </a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

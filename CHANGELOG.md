@@ -7,11 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.0.2] - 2026-12-17
+
+### Added
+
+- **GitHub Pages Site (`docs/`)**: Added a zero-dependency promotional landing page (`https://mariozaizar.github.io/email-language-server/`) featuring the Gmail Red Email Toolkit palette, light/dark theme toggle, LSP 3.17 capabilities preview, 8-card feature grid, and Email Toolkit ecosystem section.
+- **Standalone Installation Guide (`INSTALL.md`)**: Documented Zed integration, standalone stdio CLI usage, Neovim/Helix/Emacs LSP setup, and building from source.
+- **Social Preview Banner (`.github/social.png`)**: Added a `1280×640` Gmail Red social banner matching the Email Toolkit style.
+
+### Changed
+
+- Simplified and aligned `README.md` with [`zed-email`](https://github.com/mariozaizar/zed-email) and [`tree-sitter-email`](https://github.com/mariozaizar/tree-sitter-email), including the 3-component Email Toolkit ecosystem diagram, Getting Started guide, website link, and updated author portfolio URL.
+
 ## [0.0.1] - 2026-12-17
 
 ### Added
 
 - **Initial Standalone Release (`v0.0.1`)**: Extracted `email-ls` from [`mariozaizar/zed-email`](https://github.com/mariozaizar/zed-email) and renamed to **`email-language-server`** (`dist/email-language-server.cjs`), providing linear-time RFC 5322 / MIME / MBOX parsing, document outline, LSP folding, workspace `Message-ID` search, template completions, hover previews, in-place decoders/encoders, attachment extraction, Mermaid delivery reports, anonymization, and sanitized HTML browser preview.
 
-[Unreleased]: https://github.com/mariozaizar/email-language-server/compare/v0.0.1...HEAD
+[Unreleased]: https://github.com/mariozaizar/email-language-server/compare/v0.0.2...HEAD
+[0.0.2]: https://github.com/mariozaizar/email-language-server/compare/v0.0.1...v0.0.2
 [0.0.1]: https://github.com/mariozaizar/email-language-server/releases/tag/v0.0.1

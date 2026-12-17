@@ -12,6 +12,7 @@ This document provides operational context, technical constraints, testing proto
 - `esbuild.mjs`: Bundles the standalone Node.js CLI (`dist/email-language-server.cjs`) and ESM library (`dist/lib.mjs`) with zero runtime dependencies.
 - `tests/`: Node.js native test suite (`tests/*.test.mjs`) covering unit tests and end-to-end stdio JSON-RPC LSP integration tests.
 - `fixtures/emails/`: Centralized raw email fixture corpus synced from [`mariozaizar/emails`](https://github.com/mariozaizar/emails) via `./scripts/sync_fixtures.sh`.
+- `docs/`: Zero-dependency GitHub Pages promotional landing page (`https://mariozaizar.github.io/email-language-server/`).
 
 ### Technical Constraints & Testing Protocol
 
