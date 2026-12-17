@@ -1,0 +1,25 @@
+{
+  "name": "email-language-server",
+  "version": "0.0.1",
+  "description": "Editor-agnostic Language Server Protocol (LSP) server for RFC 5322, MIME, and MBOX email files",
+  "license": "MIT",
+  "author": "Mario Zaizar",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mariozaizar/email-language-server.git"
+  },
+  "type": "module",
+  "bin": {
+    "email-language-server": "./dist/email-language-server.cjs"
+  },
+  "scripts": {
+    "check-types": "tsc --noEmit",
+    "build": "npm run check-types && node esbuild.mjs",
+    "test": "npm run build && node --test tests/*.test.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "esbuild": "^0.25.0",
+    "typescript": "^5.7.0"
+  }
+}

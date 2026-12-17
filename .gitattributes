@@ -1,0 +1,36 @@
+# Auto-detect text files and normalize line endings to LF on checkout
+* text=auto eol=lf
+
+# Explicitly ensure grammar, queries, code, scripts, and config use LF line endings
+*.js text eol=lf
+*.c text eol=lf
+*.h text eol=lf
+*.scm text eol=lf
+*.toml text eol=lf
+*.json text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.sh text eol=lf
+*.md text eol=lf
+*.txt text eol=lf
+.editorconfig text eol=lf
+.gitattributes text eol=lf
+.gitignore text eol=lf
+
+# Preserve exact raw bytes (including RFC 5322 CRLF) in synced email fixtures
+fixtures/emails/** -text
+
+# Mark generated Tree-sitter artifacts so GitHub collapses them in PR diffs
+tree-sitter-email/src/parser.c linguist-generated=true
+tree-sitter-email/src/grammar.json linguist-generated=true
+tree-sitter-email/src/node-types.json linguist-generated=true
+tree-sitter-email/src/tree_sitter/** linguist-generated=true
+tree-sitter-email/package-lock.json linguist-generated=true
+
+# Binary image assets
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.wasm binary
