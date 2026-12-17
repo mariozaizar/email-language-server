@@ -1,0 +1,37 @@
+name: Feature request
+description: Suggest a new LSP capability, hover preview, diagnostic, or code action
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or use case
+      description: What email inspection or authoring workflow would this improve?
+      placeholder: e.g. Diagnostics for missing From/Date headers or 998-char RFC 5322 line limits...
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed behavior
+      description: Describe the expected LSP request/response or editor behavior.
+    validations:
+      required: true
+
+  - type: textarea
+    id: sample
+    attributes:
+      label: Example email snippet
+      description: Optional — paste a sanitized `.eml` or `.mbox` example illustrating the feature.
+      render: email
+    validations:
+      required: false
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Alternatives & additional context
+      description: Any RFC/LSP specification references or alternative approaches you've considered.
+    validations:
+      required: false

@@ -1,0 +1,405 @@
+import {
+  decodeBase64ToBytes,
+  decodeBytesWithCharset,
+  decodeEncodedWords,
+  getCharsetAtLine,
+  isLikelyBinary,
+} from './emailTransforms.js';
+import type { Hover, Position } from './lspTypes.js';
+
+export interface TimestampHoverResult {
+  matchedText: string;
+  startCol: number;
+  endCol: number;
+  localFormatted: string;
+  relative: string;
+  markdown: string;
+}
+
+export interface EncodedWordHoverResult {
+  matchedText: string;
+  startCol: number;
+  endCol: number;
+  decoded: string;
+  charsets: string[];
+  markdown: string;
+}
+
+export interface Base64HoverResult {
+  kind: 'image' | 'text' | 'binary';
+  startLine: number;
+  endLine: number;
+  markdown: string;
+}
+
+const RFC5322_DATE_RE =
+  /\b(?:(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun),[ \t]+)?(?:0?[1-9]|[12]\d|3[01])[ \t]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[ \t]+(?:19\d{2}|20\d{2})[ \t]+(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d{1,4})?)?(?:[ \t]+[+-](?:0\d{3}|1[0-2]\d{2}))?\b/g;
+
+const ASCTIME_DATE_RE =
+  /\b(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[ \t]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[ \t]+[ \t0-3]?\d[ \t]+\d{2}:\d{2}:\d{2}(?:[ \t]+[A-Z]{2,5})?[ \t]+\d{4}\b/g;
+
+const ENCODED_WORD_RUN_RE =
+  /=\?[a-zA-Z0-9_.-]+(?:\*[a-zA-Z0-9_.-]+)?\?[bBqQ]\?[^?\s]*\?=(?:[ \t]+=\?[a-zA-Z0-9_.-]+(?:\*[a-zA-Z0-9_.-]+)?\?[bBqQ]\?[^?\s]*\?=)*/g;
+
+const SINGLE_EW_META_RE = /=\?([a-zA-Z0-9_.-]+)(?:\*[a-zA-Z0-9_.-]+)?\?([bBqQ])\?[^?\s]*\?=/g;
+
+const BASE64_LINE_RE = /^(?:[0-9A-Za-z+/]{4})+(?:[0-9A-Za-z+/]{2}==|[0-9A-Za-z+/]{3}=)?$/;
+const MAX_HOVER_TEXT_LINES = 100;
+const MAX_HOVER_IMAGE_BYTES = 1024 * 1024; // 1 MB cap for inline hover image
+
+function escapeMarkdownInline(value: string): string {
+  return value.replace(/```/g, '` ` `').replace(/[\r\n]+/g, ' ');
+}
+
+function formatByteSize(bytes: number): string {
+  if (bytes < 1024) {
+    return `${bytes} bytes`;
+  }
+  if (bytes < 1024 * 1024) {
+    return `${(bytes / 1024).toFixed(1)} KB`;
+  }
+  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+}
+
+/**
+ * Format a human-readable relative time string compared to `nowMs`.
+ */
+export function formatRelativeTime(targetMs: number, nowMs: number = Date.now()): string {
+  const diffSec = Math.round((nowMs - targetMs) / 1000);
+  const future = diffSec < 0;
+  const abs = Math.abs(diffSec);
+
+  let label: string;
+  if (abs < 45) {
+    return 'just now';
+  } else if (abs < 3600) {
+    const mins = Math.round(abs / 60);
+    label = `${mins} ${mins === 1 ? 'minute' : 'minutes'}`;
+  } else if (abs < 86400) {
+    const hrs = Math.round(abs / 3600);
+    label = `${hrs} ${hrs === 1 ? 'hour' : 'hours'}`;
+  } else if (abs < 86400 * 30) {
+    const days = Math.round(abs / 86400);
+    label = `${days} ${days === 1 ? 'day' : 'days'}`;
+  } else if (abs < 86400 * 365) {
+    const months = Math.round(abs / (86400 * 30));
+    label = `${months} ${months === 1 ? 'month' : 'months'}`;
+  } else {
+    const years = Math.round(abs / (86400 * 365));
+    label = `${years} ${years === 1 ? 'year' : 'years'}`;
+  }
+
+  return future ? `in ${label}` : `${label} ago`;
+}
+
+/**
+ * Detect a `Date:` / `Received:` / MBOX timestamp under `character` on
+ * `lineText` and return a Local + UTC + relative time hover markdown.
+ */
+export function buildTimestampHover(
+  lineText: string,
+  character: number,
+  nowMs: number = Date.now()
+): TimestampHoverResult | null {
+  for (const regex of [RFC5322_DATE_RE, ASCTIME_DATE_RE]) {
+    regex.lastIndex = 0;
+    let match: RegExpExecArray | null;
+    while ((match = regex.exec(lineText)) !== null) {
+      const startCol = match.index;
+      const endCol = startCol + match[0].length;
+      if (character < startCol || character > endCol) {
+        continue;
+      }
+
+      const parsedMs = Date.parse(match[0]);
+      if (!Number.isFinite(parsedMs)) {
+        continue;
+      }
+
+      const date = new Date(parsedMs);
+      const localFormatted = new Intl.DateTimeFormat(undefined, {
+        year: 'numeric',
+        month: 'short',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        timeZoneName: 'short',
+      }).format(date);
+      const relative = formatRelativeTime(parsedMs, nowMs);
+
+      return {
+        matchedText: match[0],
+        startCol,
+        endCol,
+        localFormatted,
+        relative,
+        markdown: `**Local Time:** ${localFormatted} *(${relative})*`,
+      };
+    }
+  }
+
+  return null;
+}
+
+/**
+ * Detect RFC 2047 encoded-word(s) under `character` on `lineText` and return
+ * a decoded Unicode hover preview with charset/encoding metadata.
+ */
+export function buildEncodedWordHover(
+  lineText: string,
+  character: number
+): EncodedWordHoverResult | null {
+  if (!lineText.includes('=?')) {
+    return null;
+  }
+
+  ENCODED_WORD_RUN_RE.lastIndex = 0;
+  let match: RegExpExecArray | null;
+  while ((match = ENCODED_WORD_RUN_RE.exec(lineText)) !== null) {
+    const startCol = match.index;
+    const endCol = startCol + match[0].length;
+    if (character < startCol || character > endCol) {
+      continue;
+    }
+
+    const decoded = decodeEncodedWords(match[0]);
+    if (decoded === match[0]) {
+      continue;
+    }
+
+    const metaSet = new Set<string>();
+    SINGLE_EW_META_RE.lastIndex = 0;
+    let m: RegExpExecArray | null;
+    while ((m = SINGLE_EW_META_RE.exec(match[0])) !== null) {
+      const encLabel = m[2].toUpperCase() === 'B' ? 'Base64' : 'Quoted-Printable';
+      metaSet.add(`${m[1]} (${encLabel})`);
+    }
+    const charsets = [...metaSet];
+    const safeDecoded = escapeMarkdownInline(decoded);
+
+    return {
+      matchedText: match[0],
+      startCol,
+      endCol,
+      decoded,
+      charsets,
+      markdown: `**RFC 2047 Decoded:** ${safeDecoded}\n\n*Encoding: ${charsets.join(', ')}*`,
+    };
+  }
+
+  return null;
+}
+
+interface ImageMetadata {
+  mime: 'image/png' | 'image/jpeg' | 'image/gif';
+  width: number | null;
+  height: number | null;
+}
+
+function detectImageMetadata(bytes: Uint8Array): ImageMetadata | null {
+  // PNG: 8-byte signature + IHDR chunk with 4-byte BE width/height at offsets 16..24
+  if (
+    bytes.length >= 8 &&
+    bytes[0] === 0x89 &&
+    bytes[1] === 0x50 &&
+    bytes[2] === 0x4e &&
+    bytes[3] === 0x47
+  ) {
+    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    const width = bytes.length >= 24 ? view.getUint32(16, false) : null;
+    const height = bytes.length >= 24 ? view.getUint32(20, false) : null;
+    return { mime: 'image/png', width, height };
+  }
+
+  // GIF: "GIF8" + 2-byte LE width/height at offsets 6..10
+  if (
+    bytes.length >= 6 &&
+    bytes[0] === 0x47 &&
+    bytes[1] === 0x49 &&
+    bytes[2] === 0x46 &&
+    bytes[3] === 0x38
+  ) {
+    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    const width = bytes.length >= 10 ? view.getUint16(6, true) : null;
+    const height = bytes.length >= 10 ? view.getUint16(8, true) : null;
+    return { mime: 'image/gif', width, height };
+  }
+
+  // JPEG: SOI (FF D8 FF), scan markers for SOF0/SOF1/SOF2 (C0/C1/C2)
+  if (bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) {
+    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    let offset = 2;
+    while (offset + 4 < bytes.length) {
+      if (bytes[offset] !== 0xff) {
+        break;
+      }
+      while (offset < bytes.length && bytes[offset] === 0xff) {
+        offset += 1;
+      }
+      if (offset >= bytes.length) {
+        break;
+      }
+      const marker = bytes[offset];
+      offset += 1;
+      if (marker === 0xd9 || marker === 0xda) {
+        break; // EOI or SOS
+      }
+      if (offset + 2 > bytes.length) {
+        break;
+      }
+      const segLen = view.getUint16(offset, false);
+      if (segLen < 2 || offset + segLen > bytes.length) {
+        break;
+      }
+      if (
+        (marker === 0xc0 || marker === 0xc1 || marker === 0xc2) &&
+        offset + 7 <= bytes.length
+      ) {
+        const height = view.getUint16(offset + 3, false);
+        const width = view.getUint16(offset + 5, false);
+        return { mime: 'image/jpeg', width, height };
+      }
+      offset += segLen;
+    }
+    return { mime: 'image/jpeg', width: null, height: null };
+  }
+
+  return null;
+}
+
+/**
+ * Detect a contiguous Base64 block at `lineNumber` and build either image
+ * metadata (format, dimensions, size), a binary notice, or a decoded text
+ * preview (first 100 lines, code-fence safe).
+ */
+export function buildBase64Hover(documentText: string, lineNumber: number): Base64HoverResult | null {
+  const lines = documentText.replace(/\r\n/g, '\n').split('\n');
+  if (lineNumber < 0 || lineNumber >= lines.length) {
+    return null;
+  }
+
+  const isB64Line = (idx: number): boolean => {
+    const trimmed = lines[idx].trim();
+    return trimmed.length >= 16 && BASE64_LINE_RE.test(trimmed);
+  };
+
+  if (!isB64Line(lineNumber)) {
+    return null;
+  }
+
+  let startLine = lineNumber;
+  while (startLine > 0 && isB64Line(startLine - 1)) {
+    startLine -= 1;
+  }
+  let endLine = lineNumber;
+  while (endLine + 1 < lines.length && isB64Line(endLine + 1)) {
+    endLine += 1;
+  }
+
+  const rawBlock = lines.slice(startLine, endLine + 1).join('\n');
+  const bytes = decodeBase64ToBytes(rawBlock);
+  if (!bytes || bytes.byteLength === 0) {
+    return null;
+  }
+
+  const img = detectImageMetadata(bytes);
+  if (img) {
+    const dims = img.width && img.height ? `, ${img.width}×${img.height} px` : '';
+    const header = `**Base64 Image** (\`${img.mime}\`${dims}, ${formatByteSize(bytes.byteLength)})`;
+    if (bytes.byteLength <= MAX_HOVER_IMAGE_BYTES) {
+      const cleanB64 = bytes.toString('base64');
+      return {
+        kind: 'image',
+        startLine,
+        endLine,
+        markdown: `${header}\n\n![Base64 image preview](data:${img.mime};base64,${cleanB64})`,
+      };
+    }
+    return {
+      kind: 'image',
+      startLine,
+      endLine,
+      markdown: `${header}\n\n*Image too large for inline hover; use Code Action **Email: Save Attachment** to extract it to disk.*`,
+    };
+  }
+
+  if (isLikelyBinary(bytes)) {
+    return {
+      kind: 'binary',
+      startLine,
+      endLine,
+      markdown: `**Binary Base64 Payload** (${formatByteSize(bytes.byteLength)})\n\n*Use Code Action **Email: Save Attachment** to extract this payload to disk.*`,
+    };
+  }
+
+  const charset = getCharsetAtLine(documentText, startLine);
+  const decoded = decodeBytesWithCharset(bytes, charset);
+  const allLines = decoded.replace(/\r\n/g, '\n').split('\n');
+  const truncated = allLines.length > MAX_HOVER_TEXT_LINES;
+  const shownLines = allLines.slice(0, MAX_HOVER_TEXT_LINES);
+  // Prevent code-fence breakouts inside untrusted Base64 text
+  const safeBody = shownLines.join('\n').replace(/```/g, '` ` `');
+  const suffix = truncated
+    ? `\n\n*… (${allLines.length - MAX_HOVER_TEXT_LINES} more lines truncated)*`
+    : '';
+
+  return {
+    kind: 'text',
+    startLine,
+    endLine,
+    markdown: `**Decoded Base64 Preview** (${formatByteSize(bytes.byteLength)})\n\n\`\`\`text\n${safeBody}\n\`\`\`${suffix}`,
+  };
+}
+
+/**
+ * Compute an LSP Hover response at `position` inside `documentText`.
+ * Priority: RFC 2047 encoded-word → Timestamp → Base64 block.
+ */
+export function buildDocumentHover(
+  documentText: string,
+  position: Position,
+  nowMs: number = Date.now()
+): Hover | null {
+  const lines = documentText.replace(/\r\n/g, '\n').split('\n');
+  const lineText = lines[position.line];
+  if (lineText === undefined) {
+    return null;
+  }
+
+  const ew = buildEncodedWordHover(lineText, position.character);
+  if (ew) {
+    return {
+      contents: { kind: 'markdown', value: ew.markdown },
+      range: {
+        start: { line: position.line, character: ew.startCol },
+        end: { line: position.line, character: ew.endCol },
+      },
+    };
+  }
+
+  const ts = buildTimestampHover(lineText, position.character, nowMs);
+  if (ts) {
+    return {
+      contents: { kind: 'markdown', value: ts.markdown },
+      range: {
+        start: { line: position.line, character: ts.startCol },
+        end: { line: position.line, character: ts.endCol },
+      },
+    };
+  }
+
+  const b64 = buildBase64Hover(documentText, position.line);
+  if (b64) {
+    const col = Math.max(0, Math.min(position.character, lineText.length));
+    return {
+      contents: { kind: 'markdown', value: b64.markdown },
+      range: {
+        start: { line: position.line, character: col },
+        end: { line: position.line, character: Math.min(lineText.length, col + 1) },
+      },
+    };
+  }
+
+  return null;
+}

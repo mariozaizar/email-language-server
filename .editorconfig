@@ -1,0 +1,29 @@
+# EditorConfig is awesome: https://EditorConfig.org
+
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+# Tree-sitter grammar, C external scanner, queries, and config
+[*.{js,c,h,scm,toml,json,yaml,yml,sh}]
+indent_style = space
+indent_size = 2
+
+# Markdown documentation
+[*.md]
+indent_style = space
+indent_size = 2
+trim_trailing_whitespace = false
+
+# Tree-sitter corpus tests (preserve exact spacing in test inputs)
+[tree-sitter-email/test/corpus/*.txt]
+trim_trailing_whitespace = false
+
+# Email test fixtures and sample messages (preserve exact raw boundaries/newlines)
+[*.{eml,mbox,mbx,msg}]
+insert_final_newline = false
+trim_trailing_whitespace = false
