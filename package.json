@@ -1,8 +1,8 @@
 {
   "name": "email-language-server",
-  "version": "0.0.2",
+  "version": "0.1.0",
   "homepage": "https://mariozaizar.github.io/email-language-server/",
-  "description": "Editor-agnostic Language Server Protocol (LSP) server for RFC 5322, MIME, and MBOX email files",
+  "description": "Editor-agnostic Language Server Protocol (LSP) and Model Context Protocol (MCP) server for RFC 5322, MIME, and MBOX email files",
   "license": "MIT",
   "author": "Mario Zaizar",
   "repository": {
@@ -11,7 +11,8 @@
   },
   "type": "module",
   "bin": {
-    "email-language-server": "./dist/email-language-server.cjs"
+    "email-language-server": "./dist/email-language-server.cjs",
+    "email-mcp-server": "./dist/email-mcp-server.cjs"
   },
   "scripts": {
     "check-types": "tsc --noEmit",

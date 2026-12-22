@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-21
+
+### Added
+
+- **Zero-Dependency MCP Server (`dist/email-mcp-server.cjs`)**: Added a standalone stdio Model Context Protocol (MCP) server (`src/mcpServer.ts`) exposing `parse_email`, `delivery_report`, `anonymize_email`, `decode_mime`, `extract_attachment`, and `preview_email` tools for AI agent plugins (`antigravity-email`, `grok-email`, and other MCP hosts).
+- **MCP Integration Tests (`tests/mcpServer.test.mjs`)**: Added end-to-end stdio JSON-RPC integration tests covering initialization, tool discovery, MIME/header parsing, Mermaid delivery reports, PII anonymization, HTML sanitization, and non-clobbering attachment extraction.
+- **Release Asset**: Added `dist/email-mcp-server.cjs` and its SHA-256 checksum to `.github/workflows/release.yml` and `package.json` `bin`.
+
 ## [0.0.2] - 2026-12-17
 
 ### Added
@@ -25,6 +33,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Initial Standalone Release (`v0.0.1`)**: Extracted `email-ls` from [`mariozaizar/zed-email`](https://github.com/mariozaizar/zed-email) and renamed to **`email-language-server`** (`dist/email-language-server.cjs`), providing linear-time RFC 5322 / MIME / MBOX parsing, document outline, LSP folding, workspace `Message-ID` search, template completions, hover previews, in-place decoders/encoders, attachment extraction, Mermaid delivery reports, anonymization, and sanitized HTML browser preview.
 
-[Unreleased]: https://github.com/mariozaizar/email-language-server/compare/v0.0.2...HEAD
+[Unreleased]: https://github.com/mariozaizar/email-language-server/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/mariozaizar/email-language-server/compare/v0.0.2...v0.1.0
 [0.0.2]: https://github.com/mariozaizar/email-language-server/compare/v0.0.1...v0.0.2
 [0.0.1]: https://github.com/mariozaizar/email-language-server/releases/tag/v0.0.1

@@ -111,12 +111,13 @@ jobs:
           node-version: '22'
           cache: 'npm'
 
-      - name: Build email-language-server release bundle
+      - name: Build email-language-server release bundles
         if: steps.vars.outputs.skip != 'true'
         run: |
           npm ci
           npm test
           sha256sum dist/email-language-server.cjs > dist/email-language-server.cjs.sha256
+          sha256sum dist/email-mcp-server.cjs > dist/email-mcp-server.cjs.sha256
 
       - name: Publish GitHub Release
         if: steps.vars.outputs.skip != 'true'
@@ -126,11 +127,18 @@ jobs:
         run: |
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release edit "$TAG" --notes-file RELEASE_NOTES.md
-            gh release upload "$TAG" dist/email-language-server.cjs dist/email-language-server.cjs.sha256 --clobber
+            gh release upload "$TAG" \
+              dist/email-language-server.cjs \
+              dist/email-language-server.cjs.sha256 \
+              dist/email-mcp-server.cjs \
+              dist/email-mcp-server.cjs.sha256 \
+              --clobber
           else
             gh release create "$TAG" \
               dist/email-language-server.cjs \
               dist/email-language-server.cjs.sha256 \
+              dist/email-mcp-server.cjs \
+              dist/email-mcp-server.cjs.sha256 \
               --title "$TAG" \
               --notes-file RELEASE_NOTES.md
           fi
