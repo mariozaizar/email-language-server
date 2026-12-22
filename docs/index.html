@@ -12,25 +12,25 @@
         }
       } catch (_) {}
     </script>
-    <title>email-language-server — Editor-agnostic email Language Server</title>
+    <title>email-language-server — Editor-agnostic email LSP and MCP</title>
     <meta
       name="description"
-      content="Zero-runtime-dependency LSP server for raw email files (.eml, .mbox, .mbx, .mboxz, .msg) with outline navigation, folding, hover previews, MIME transforms, and sanitized HTML preview."
+      content="Zero-runtime-dependency LSP and MCP server for raw email files (.eml, .mbox, .mbx, .mboxz, .msg) with outline navigation, folding, hover previews, MIME transforms, delivery reports, and sanitized HTML preview."
     >
     <link rel="icon" type="image/png" href="images/icon.png">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="email-language-server — Editor-agnostic email Language Server">
+    <meta property="og:title" content="email-language-server — Editor-agnostic email LSP and MCP">
     <meta
       property="og:description"
-      content="Zero-runtime-dependency LSP server for RFC 5322, MIME, and MBOX email files with outline navigation, folding, hover previews, transforms, and sanitized HTML preview."
+      content="Zero-runtime-dependency LSP and MCP server for RFC 5322, MIME, and MBOX email files with outline navigation, folding, hover previews, transforms, delivery reports, and sanitized HTML preview."
     >
     <meta property="og:url" content="https://mariozaizar.github.io/email-language-server/">
     <meta property="og:image" content="https://mariozaizar.github.io/email-language-server/images/social.png">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="email-language-server — Editor-agnostic email Language Server">
+    <meta name="twitter:title" content="email-language-server — Editor-agnostic email LSP and MCP">
     <meta
       name="twitter:description"
-      content="Zero-runtime-dependency LSP server for RFC 5322, MIME, and MBOX email files with outline navigation, folding, hover previews, transforms, and sanitized HTML preview."
+      content="Zero-runtime-dependency LSP and MCP server for RFC 5322, MIME, and MBOX email files with outline navigation, folding, hover previews, transforms, delivery reports, and sanitized HTML preview."
     >
     <meta name="twitter:image" content="https://mariozaizar.github.io/email-language-server/images/social.png">
     <link rel="stylesheet" href="styles.css">
@@ -162,11 +162,11 @@
         <div class="container hero-grid">
           <div class="hero-copy">
             <h1 id="hero-title" class="hero-title">
-              Editor-agnostic email <span class="accent-text">language</span>
+              Editor-agnostic email <span class="accent-text">LSP and MCP</span>
             </h1>
             <p class="hero-lead">
-              A zero-dependency LSP 3.17 server for RFC 5322, MIME, and MBOX email files—bringing
-              outline navigation, folding, hover previews, MIME decoders, and delivery reports to any editor.
+              Zero-dependency LSP 3.17 and MCP stdio servers for RFC 5322, MIME, and MBOX email files—bringing
+              outline navigation, folding, hover previews, MIME decoders, delivery reports, and AI agent tools to any editor or MCP client.
             </p>
 
             <div class="hero-actions">
@@ -206,21 +206,20 @@
                 <span class="lsp-dots" aria-hidden="true">
                   <span></span><span></span><span></span>
                 </span>
-                <span class="lsp-title">LSP 3.17 · JSON-RPC 2.0 over stdio</span>
+                <span class="lsp-title">LSP 3.17 &amp; MCP · JSON-RPC 2.0 over stdio</span>
               </div>
               <pre class="lsp-code"><code>{
-  <span class="tok-field">"serverInfo"</span>: { <span class="tok-field">"name"</span>: "email-language-server" },
-  <span class="tok-field">"capabilities"</span>: {
+  <span class="tok-field">"lsp"</span>: {
     <span class="tok-field">"documentSymbolProvider"</span>: true,  <span class="tok-comment">// MIME &amp; MBOX outline</span>
     <span class="tok-field">"workspaceSymbolProvider"</span>: true, <span class="tok-comment">// Message-ID search</span>
     <span class="tok-field">"foldingRangeProvider"</span>: true,    <span class="tok-comment">// Headers, parts, Base64</span>
     <span class="tok-field">"hoverProvider"</span>: true,           <span class="tok-comment">// Dates, RFC 2047, Base64</span>
-    <span class="tok-field">"completionProvider"</span>: true,      <span class="tok-comment">// Live email templates</span>
-    <span class="tok-field">"codeActionProvider"</span>: true,      <span class="tok-comment">// Decode, save, report</span>
-    <span class="tok-field">"executeCommandProvider"</span>: [
-      "email.saveAttachment",
-      "email.generateDeliveryReport",
-      "email.previewInBrowser"
+    <span class="tok-field">"codeActionProvider"</span>: true       <span class="tok-comment">// Decode, save, report</span>
+  },
+  <span class="tok-field">"mcp"</span>: {
+    <span class="tok-field">"tools"</span>: [
+      "parse_email", "delivery_report", "anonymize_email",
+      "decode_mime", "extract_attachment", "preview_email"
     ]
   }
 }</code></pre>
@@ -236,7 +235,7 @@
               Interactive intelligence for raw email files
             </h2>
             <p class="features-subheading">
-              Single-file Node.js bundle with zero runtime dependencies for .eml, .mbox, .mbx, .mboxz, and .msg buffers.
+              Single-file Node.js LSP and MCP bundles with zero runtime dependencies for .eml, .mbox, .mbx, .mboxz, and .msg buffers.
             </p>
           </div>
           <div class="features-grid">
