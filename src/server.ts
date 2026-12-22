@@ -136,7 +136,7 @@ const transport = new LspTransport(process.stdin, process.stdout, async (msg: Js
             },
             serverInfo: {
               name: 'email-language-server',
-              version: '0.0.2',
+              version: '0.1.0',
             },
           });
         }

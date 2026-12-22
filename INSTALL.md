@@ -33,13 +33,34 @@ Optional Zed `settings.json` configuration:
 
 ## Standalone Download & CLI Usage
 
-Requires **Node.js 20+**. Download `email-language-server.cjs` from [GitHub Releases](https://github.com/mariozaizar/email-language-server/releases) and launch over stdio:
+Requires **Node.js 20+**. Download `email-language-server.cjs` (LSP) or `email-mcp-server.cjs` (MCP) from [GitHub Releases](https://github.com/mariozaizar/email-language-server/releases) and launch over stdio:
 
 ```bash
+# Language Server Protocol (LSP 3.17)
 node email-language-server.cjs --stdio
+
+# Model Context Protocol (MCP stdio server)
+node email-mcp-server.cjs
 ```
 
-You can also verify the download against the `email-language-server.cjs.sha256` checksum attached to each release.
+You can verify downloads against the `email-language-server.cjs.sha256` and `email-mcp-server.cjs.sha256` checksums attached to each release.
+
+## MCP Clients & AI Agents
+
+Any MCP-compatible client can run `email-mcp-server.cjs` as a local `stdio` server:
+
+```json
+{
+  "mcpServers": {
+    "email-toolkit": {
+      "command": "node",
+      "args": ["/path/to/email-mcp-server.cjs"]
+    }
+  }
+}
+```
+
+Exposed tools: `parse_email`, `delivery_report`, `anonymize_email`, `decode_mime`, `extract_attachment`, and `preview_email`.
 
 ## Other LSP Editors
 
@@ -63,4 +84,4 @@ npm install
 npm test
 ```
 
-The single-file bundle is emitted to `dist/email-language-server.cjs`.
+The single-file bundles are emitted to `dist/email-language-server.cjs` and `dist/email-mcp-server.cjs`.

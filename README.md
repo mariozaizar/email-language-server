@@ -1,6 +1,6 @@
 # email-language-server
 
-A zero-runtime-dependency, editor-agnostic **Language Server Protocol (LSP)** server for raw email files (`.eml`, `.mbox`, `.mbx`, `.mboxz`, `.msg`), built on **RFC 5322**, **MIME**, and **RFC 2047**.
+A zero-runtime-dependency, editor-agnostic **Language Server Protocol (LSP)** and **Model Context Protocol (MCP)** server for raw email files (`.eml`, `.mbox`, `.mbx`, `.mboxz`, `.msg`), built on **RFC 5322**, **MIME**, and **RFC 2047**.
 
 ![email-language-server preview](.github/social.png)
 
@@ -9,7 +9,8 @@ A zero-runtime-dependency, editor-agnostic **Language Server Protocol (LSP)** se
 - **Hierarchical Outline & LSP Folding**: Structured `textDocument/documentSymbol` outline (`Message-ID`, `Multipart`, `Part`, `Attachment` with filenames, and MBOX trees), cross-file `Message-ID` search (`workspace/symbol`), and `textDocument/foldingRange` for MBOX, headers, MIME parts, and Base64 payloads.
 - **Rich Hover Previews**: Hover timestamps for local & relative time, RFC 2047 encoded-words for decoded Unicode, and Base64 blocks for decoded text (first 100 lines) or inline PNG/JPEG/GIF previews with pixel dimensions.
 - **In-Place Transforms & Inspection Actions**: Decode/encode Base64 & Quoted-Printable, decode RFC 2047 headers, save attachments safely, generate Mermaid delivery reports (`email-delivery-report.md`), anonymize addresses & names, and preview sanitized HTML emails in your browser.
-- **Dynamic Templates & Self-Contained Bundle**: `email-template-*` completions with live UTC timestamps, shipped as a single zero-dependency `email-language-server.cjs` bundle on GitHub Releases.
+- **Zero-Dependency MCP Server (`email-mcp-server.cjs`)**: Standalone stdio Model Context Protocol server exposing `parse_email`, `delivery_report`, `anonymize_email`, `decode_mime`, `extract_attachment`, and `preview_email` tools for AI agents and MCP clients.
+- **Dynamic Templates & Self-Contained Bundles**: `email-template-*` completions with live UTC timestamps, shipped as single zero-dependency `email-language-server.cjs` and `email-mcp-server.cjs` bundles on GitHub Releases.
 
 ## Ecosystem
 

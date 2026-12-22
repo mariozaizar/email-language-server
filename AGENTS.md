@@ -4,13 +4,13 @@ This document provides operational context, technical constraints, testing proto
 
 ## Project Overview
 
-`email-language-server` is a zero-runtime-dependency, editor-agnostic **Language Server Protocol (LSP)** server for raw email files (`.eml`, `.mbox`, `.mbx`, `.mboxz`, `.msg`) based on **RFC 5322**, **RFC 2045–2049 (MIME)**, and **RFC 2047 (Encoded-Words)**.
+`email-language-server` is a zero-runtime-dependency, editor-agnostic **Language Server Protocol (LSP)** and **Model Context Protocol (MCP)** server for raw email files (`.eml`, `.mbox`, `.mbx`, `.mboxz`, `.msg`) based on **RFC 5322**, **RFC 2045–2049 (MIME)**, and **RFC 2047 (Encoded-Words)**.
 
 ### Key Components
 
-- `src/`: TypeScript LSP server sources (`server.ts`, `lspTransport.ts`, `lspTypes.ts`, `emailParser.ts`, `navigation.ts`, `hoverHelpers.ts`, `codeActions.ts`, `emailTransforms.ts`, `commands.ts`, `deliveryReport.ts`, `anonymizer.ts`, `previewHtml.ts`, `index.ts`).
-- `esbuild.mjs`: Bundles the standalone Node.js CLI (`dist/email-language-server.cjs`) and ESM library (`dist/lib.mjs`) with zero runtime dependencies.
-- `tests/`: Node.js native test suite (`tests/*.test.mjs`) covering unit tests and end-to-end stdio JSON-RPC LSP integration tests.
+- `src/`: TypeScript LSP and MCP server sources (`server.ts`, `mcpServer.ts`, `lspTransport.ts`, `lspTypes.ts`, `emailParser.ts`, `navigation.ts`, `hoverHelpers.ts`, `codeActions.ts`, `emailTransforms.ts`, `commands.ts`, `deliveryReport.ts`, `anonymizer.ts`, `previewHtml.ts`, `index.ts`).
+- `esbuild.mjs`: Bundles the standalone Node.js CLIs (`dist/email-language-server.cjs`, `dist/email-mcp-server.cjs`) and ESM library (`dist/lib.mjs`) with zero runtime dependencies.
+- `tests/`: Node.js native test suite (`tests/*.test.mjs`) covering unit tests and end-to-end stdio JSON-RPC LSP and MCP integration tests.
 - `fixtures/emails/`: Centralized raw email fixture corpus synced from [`mariozaizar/emails`](https://github.com/mariozaizar/emails) via `./scripts/sync_fixtures.sh`.
 - `docs/`: Zero-dependency GitHub Pages promotional landing page (`https://mariozaizar.github.io/email-language-server/`).
 
