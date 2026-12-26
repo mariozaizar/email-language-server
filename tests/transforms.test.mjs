@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { buildCodeActions } from '../dist/lib.mjs';
+import { buildCodeActions, extractAttachmentFromDocument } from '../dist/lib.mjs';
 import { LspTestClient } from './lspTestClient.mjs';
 
 const REPO_ROOT = fileURLToPath(new URL('..', import.meta.url));
@@ -15,6 +15,22 @@ function cursorAt(line, character = 0) {
     end: { line, character },
   };
 }
+
+test('attachment extraction decodes RFC 2231 filenames using their declared charset', () => {
+  const cases = [
+    ["Content-Disposition: attachment; filename*=UTF-8''report%202026.pdf", 'report 2026.pdf'],
+    ["Content-Type: application/pdf; name*=ISO-8859-1'fr'caf%E9.pdf", 'café.pdf'],
+    ['Content-Disposition: attachment; filename="Q%2026.pdf"', 'Q%2026.pdf'],
+    ["Content-Disposition: attachment; filename*=UTF-8''bad%2G.pdf", "UTF-8''bad%2G.pdf"],
+  ];
+
+  for (const [header, filename] of cases) {
+    const doc = [header, 'Content-Transfer-Encoding: base64', '', 'JVBERi0xLjQK'].join('\n');
+    const extracted = extractAttachmentFromDocument(doc, 3);
+    assert.equal(extracted?.filename, filename, header);
+    assert.equal(extracted?.bytes.toString(), '%PDF-1.4\n');
+  }
+});
 
 test('buildCodeActions expands contiguous Base64 text blocks and skips binary payloads', () => {
   const b64 = Buffer.from('Hello from multi-line Base64 payload!', 'utf8').toString('base64');
