@@ -192,7 +192,16 @@ export function buildEncodedWordHover(
 }
 
 interface ImageMetadata {
-  mime: 'image/png' | 'image/jpeg' | 'image/gif';
+  mime:
+    | 'image/png'
+    | 'image/jpeg'
+    | 'image/gif'
+    | 'image/webp'
+    | 'image/bmp'
+    | 'image/x-icon'
+    | 'image/svg+xml';
+  label: string;
+  inlineSupported: boolean;
   width: number | null;
   height: number | null;
 }
@@ -209,7 +218,7 @@ function detectImageMetadata(bytes: Uint8Array): ImageMetadata | null {
     const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
     const width = bytes.length >= 24 ? view.getUint32(16, false) : null;
     const height = bytes.length >= 24 ? view.getUint32(20, false) : null;
-    return { mime: 'image/png', width, height };
+    return { mime: 'image/png', label: 'PNG', inlineSupported: true, width, height };
   }
 
   // GIF: "GIF8" + 2-byte LE width/height at offsets 6..10
@@ -223,7 +232,7 @@ function detectImageMetadata(bytes: Uint8Array): ImageMetadata | null {
     const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
     const width = bytes.length >= 10 ? view.getUint16(6, true) : null;
     const height = bytes.length >= 10 ? view.getUint16(8, true) : null;
-    return { mime: 'image/gif', width, height };
+    return { mime: 'image/gif', label: 'GIF', inlineSupported: true, width, height };
   }
 
   // JPEG: SOI (FF D8 FF), scan markers for SOF0/SOF1/SOF2 (C0/C1/C2)
@@ -258,11 +267,122 @@ function detectImageMetadata(bytes: Uint8Array): ImageMetadata | null {
       ) {
         const height = view.getUint16(offset + 3, false);
         const width = view.getUint16(offset + 5, false);
-        return { mime: 'image/jpeg', width, height };
+        return { mime: 'image/jpeg', label: 'JPEG', inlineSupported: true, width, height };
       }
       offset += segLen;
     }
-    return { mime: 'image/jpeg', width: null, height: null };
+    return { mime: 'image/jpeg', label: 'JPEG', inlineSupported: true, width: null, height: null };
+  }
+
+  // WebP: "RIFF" + 4-byte size + "WEBP" + VP8 / VP8L / VP8X chunk
+  if (
+    bytes.length >= 12 &&
+    bytes[0] === 0x52 &&
+    bytes[1] === 0x49 &&
+    bytes[2] === 0x46 &&
+    bytes[3] === 0x46 &&
+    bytes[8] === 0x57 &&
+    bytes[9] === 0x45 &&
+    bytes[10] === 0x42 &&
+    bytes[11] === 0x50
+  ) {
+    let width: number | null = null;
+    let height: number | null = null;
+    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    if (
+      bytes.length >= 30 &&
+      bytes[12] === 0x56 &&
+      bytes[13] === 0x50 &&
+      bytes[14] === 0x38 &&
+      bytes[15] === 0x20 &&
+      bytes[23] === 0x9d &&
+      bytes[24] === 0x01 &&
+      bytes[25] === 0x2a
+    ) {
+      // Lossy VP8 bitstream
+      width = view.getUint16(26, true) & 0x3fff;
+      height = view.getUint16(28, true) & 0x3fff;
+    } else if (
+      bytes.length >= 25 &&
+      bytes[12] === 0x56 &&
+      bytes[13] === 0x50 &&
+      bytes[14] === 0x38 &&
+      bytes[15] === 0x4c &&
+      bytes[20] === 0x2f
+    ) {
+      // Lossless VP8L bitstream
+      const bits = view.getUint32(21, true);
+      width = (bits & 0x3fff) + 1;
+      height = ((bits >> 14) & 0x3fff) + 1;
+    } else if (
+      bytes.length >= 30 &&
+      bytes[12] === 0x56 &&
+      bytes[13] === 0x50 &&
+      bytes[14] === 0x38 &&
+      bytes[15] === 0x58
+    ) {
+      // Extended VP8X header
+      width = (bytes[24] | (bytes[25] << 8) | (bytes[26] << 16)) + 1;
+      height = (bytes[27] | (bytes[28] << 8) | (bytes[29] << 16)) + 1;
+    }
+    return { mime: 'image/webp', label: 'WebP', inlineSupported: false, width, height };
+  }
+
+  // BMP: "BM" + 4-byte size + 4 reserved zero bytes + DIB header
+  if (
+    bytes.length >= 18 &&
+    bytes[0] === 0x42 &&
+    bytes[1] === 0x4d &&
+    bytes[6] === 0x00 &&
+    bytes[7] === 0x00 &&
+    bytes[8] === 0x00 &&
+    bytes[9] === 0x00
+  ) {
+    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    const dibSize = view.getUint32(14, true);
+    let width: number | null = null;
+    let height: number | null = null;
+    if (dibSize >= 40 && bytes.length >= 26) {
+      width = Math.abs(view.getInt32(18, true));
+      height = Math.abs(view.getInt32(22, true));
+    } else if (dibSize === 12 && bytes.length >= 22) {
+      width = view.getUint16(18, true);
+      height = view.getUint16(20, true);
+    }
+    return { mime: 'image/bmp', label: 'BMP', inlineSupported: false, width, height };
+  }
+
+  // ICO / CUR: 00 00 01 00 (ICO) or 00 00 02 00 (CUR) + uint16 LE image count >= 1
+  if (
+    bytes.length >= 6 &&
+    bytes[0] === 0x00 &&
+    bytes[1] === 0x00 &&
+    (bytes[2] === 0x01 || bytes[2] === 0x02) &&
+    bytes[3] === 0x00
+  ) {
+    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    const count = view.getUint16(4, true);
+    if (count >= 1) {
+      let width: number | null = null;
+      let height: number | null = null;
+      if (bytes.length >= 22) {
+        width = bytes[6] === 0 ? 256 : bytes[6];
+        height = bytes[7] === 0 ? 256 : bytes[7];
+      }
+      return { mime: 'image/x-icon', label: 'ICO', inlineSupported: false, width, height };
+    }
+  }
+
+  // SVG: XML text starting with <svg (or <?xml / <!DOCTYPE svg followed by <svg) in the first 512 bytes
+  const head = Buffer.from(bytes.subarray(0, Math.min(bytes.length, 512)))
+    .toString('utf8')
+    .replace(/^\uFEFF/, '')
+    .trimStart();
+  if (
+    /^<svg(?=[\s/>])/i.test(head) ||
+    ((head.startsWith('<?xml') || /^<!DOCTYPE\s+svg/i.test(head)) && /<svg(?=[\s/>])/i.test(head))
+  ) {
+    return { mime: 'image/svg+xml', label: 'SVG', inlineSupported: false, width: null, height: null };
   }
 
   return null;
@@ -318,6 +438,14 @@ export function buildBase64Hover(
   if (img) {
     const dims = img.width && img.height ? `, ${img.width}×${img.height} px` : '';
     const header = `**Base64 Image** (\`${img.mime}\`${dims}, ${formatByteSize(bytes.byteLength)})`;
+    if (!img.inlineSupported) {
+      return {
+        kind: 'image',
+        startLine,
+        endLine,
+        markdown: `${header}\n\n*Inline hover preview is not supported for ${img.label} images; use ${actionLabel} to extract it to disk.*`,
+      };
+    }
     if (bytes.byteLength <= MAX_HOVER_IMAGE_BYTES) {
       const cleanB64 = bytes.toString('base64');
       return {
