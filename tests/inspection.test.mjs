@@ -123,6 +123,23 @@ test('email-language-server stdio server executes Save Attachment and Generate D
     assert.equal(save2.filename, 'sample_icon_64x64-2.png');
     assert.ok(existsSync(save2.savedPath));
 
+    const extendedContent = [
+      'Content-Type: application/pdf',
+      "Content-Disposition: attachment; filename*=UTF-8''report%202026.pdf",
+      'Content-Transfer-Encoding: base64',
+      '',
+      'JVBERi0xLjQK',
+    ].join('\n');
+    const extendedUri = pathToFileURL(join(tempDir, 'extended.eml')).toString();
+    client.openDocument(extendedUri, extendedContent);
+    const extendedSave = await client.request('workspace/executeCommand', {
+      command: CMD_SAVE_ATTACHMENT,
+      arguments: [extendedUri, cursorAt(4)],
+    });
+    assert.equal(extendedSave.ok, true);
+    assert.equal(extendedSave.filename, 'report 2026.pdf');
+    assert.equal(readFileSync(extendedSave.savedPath, 'utf8'), '%PDF-1.4\n');
+
     // 2. Generate Delivery Report
     const recContent = readFileSync(join(FIXTURES_DIR, 'headers', 'received_headers.eml'), 'utf8');
     const recPath = join(tempDir, 'received_headers.eml');

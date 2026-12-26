@@ -163,6 +163,17 @@ describe('email-mcp-server stdio integration', () => {
       assert.equal(extInfo.filename, 'notes.txt');
       assert.equal(extInfo.textPreview, 'Hello from attachment!');
 
+      const extendedEmail = SAMPLE_EMAIL
+        .replace('text/plain; name="notes.txt"', 'text/plain')
+        .replace('filename="notes.txt"', "filename*=UTF-8''meeting%20notes.txt");
+      const extEncoded = await client.request('tools/call', {
+        name: 'extract_attachment',
+        arguments: { content: extendedEmail, attachment_index: 0 },
+      });
+      const encodedInfo = JSON.parse(extEncoded.result.content[0].text);
+      assert.equal(encodedInfo.filename, 'meeting notes.txt');
+      assert.equal(encodedInfo.textPreview, 'Hello from attachment!');
+
       const extSave = await client.request('tools/call', {
         name: 'extract_attachment',
         arguments: { content: SAMPLE_EMAIL, attachment_index: 0, output_dir: tmpDir },
