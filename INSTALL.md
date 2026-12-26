@@ -1,12 +1,24 @@
-# Installation & Usage
+# Installation & Integration
 
-`email-language-server` works best with our **[zed-email](https://mariozaizar.github.io/zed-email/)** extension (which downloads and runs it automatically), and can also be used standalone with any LSP-capable editor or over stdio.
+`email-language-server` ships as three zero-runtime-dependency artifacts on [GitHub Releases](https://github.com/mariozaizar/email-language-server/releases):
 
-## Zed (Recommended)
+- **`email-language-server.cjs`**: Standalone LSP 3.17 stdio server.
+- **`email-mcp-server.cjs`**: Standalone MCP stdio server for AI agents.
+- **`email-language-server-X.Y.Z.tgz`**: ESM library package (`dist/lib.mjs` + TypeScript declarations) for Node.js/TypeScript consumers.
 
-Install **[zed-email](https://mariozaizar.github.io/zed-email/)**, which automatically downloads the latest `email-language-server.cjs` bundle from GitHub Releases and configures it for `.eml`, `.mbox`, `.mbx`, `.mboxz`, and `.msg` files.
+## Ready-to-Use Integrations
 
-Optional Zed `settings.json` configuration:
+If you use one of the supported editors or AI agents below, install its extension or plugin and `email-language-server` is bundled or downloaded automatically:
+
+- **[vscode-email](https://mariozaizar.github.io/vscode-email/)** *(Core Library)*: Visual Studio Code extension bundling the shared TypeScript engine.
+- **[zed-email](https://mariozaizar.github.io/zed-email/)** *(LSP Server)*: Zed extension that downloads and runs `email-language-server.cjs` automatically.
+- **[jetbrains-email](https://mariozaizar.github.io/jetbrains-email/)** *(LSP Server)*: JetBrains IntelliJ Platform plugin integrating `email-language-server.cjs` via the native LSP API.
+- **[antigravity-email](https://mariozaizar.github.io/antigravity-email/)** *(MCP Server)*: Google Antigravity plugin launching `email-mcp-server.cjs` over stdio.
+- **[grok-email](https://mariozaizar.github.io/grok-email/)** *(LSP & MCP)*: Grok Build plugin wiring both `email-language-server.cjs` and `email-mcp-server.cjs`.
+
+### Optional Zed Configuration
+
+Optional Zed `settings.json` configuration for `email-language-server`:
 
 ```json
 {
@@ -20,7 +32,9 @@ Optional Zed `settings.json` configuration:
     "email-language-server": {
       "settings": {
         "hover": {
-          "enabled": true
+          "enabled": true,
+          "inlineImages": true,
+          "inlineImageFormats": ["image/png"]
         },
         "preview": {
           "allowRemoteImages": false
@@ -31,19 +45,35 @@ Optional Zed `settings.json` configuration:
 }
 ```
 
-## Standalone Download & CLI Usage
+## Standalone Download & Stdio Usage
 
-Requires **Node.js 20+**. Download `email-language-server.cjs` (LSP) or `email-mcp-server.cjs` (MCP) from [GitHub Releases](https://github.com/mariozaizar/email-language-server/releases) and launch over stdio:
+Requires **Node.js 20+**. Download `email-language-server.cjs` (LSP) or `email-mcp-server.cjs` (MCP) from [GitHub Releases](https://github.com/mariozaizar/email-language-server/releases) and verify against the attached `.sha256` checksum files.
+
+Both bundles are JSON-RPC stdio servers intended to be spawned by an LSP editor or MCP host:
 
 ```bash
-# Language Server Protocol (LSP 3.17)
+# Language Server Protocol (LSP 3.17 over stdio)
 node email-language-server.cjs --stdio
 
-# Model Context Protocol (MCP stdio server)
+# Model Context Protocol (MCP over stdio)
 node email-mcp-server.cjs
 ```
 
-You can verify downloads against the `email-language-server.cjs.sha256` and `email-mcp-server.cjs.sha256` checksums attached to each release.
+## JavaScript / TypeScript Library
+
+To import the shared RFC 5322, MIME, and MBOX parser, hover helpers, transforms, delivery report builder, anonymizer, and HTML preview sanitizer directly in a Node.js or TypeScript project, install the versioned tarball from [GitHub Releases](https://github.com/mariozaizar/email-language-server/releases):
+
+```bash
+npm install https://github.com/mariozaizar/email-language-server/releases/download/v0.4.1/email-language-server-0.4.1.tgz
+```
+
+```ts
+import {
+  parseEmailDocument,
+  buildDocumentSymbols,
+  anonymizeEmailDocument,
+} from 'email-language-server';
+```
 
 ## MCP Clients & AI Agents
 
@@ -52,7 +82,7 @@ Any MCP-compatible client can run `email-mcp-server.cjs` as a local `stdio` serv
 ```json
 {
   "mcpServers": {
-    "email-toolkit": {
+    "email": {
       "command": "node",
       "args": ["/path/to/email-mcp-server.cjs"]
     }
@@ -84,4 +114,4 @@ npm install
 npm test
 ```
 
-The single-file bundles are emitted to `dist/email-language-server.cjs` and `dist/email-mcp-server.cjs`.
+The single-file bundles are emitted to `dist/email-language-server.cjs`, `dist/email-mcp-server.cjs`, and `dist/lib.mjs` (with declarations in `dist/types/`).
