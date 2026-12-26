@@ -4,13 +4,16 @@ A zero-runtime-dependency, editor-agnostic **Language Server Protocol (LSP)** an
 
 ![email-language-server preview](.github/social.png)
 
-## Highlights
+## Features
 
-- **Hierarchical Outline & LSP Folding**: Structured `textDocument/documentSymbol` outline (`Message-ID`, `Multipart`, `Part`, `Attachment` with filenames, and MBOX trees), cross-file `Message-ID` search (`workspace/symbol`), and `textDocument/foldingRange` for MBOX, headers, MIME parts, and Base64 payloads.
-- **Rich Hover Previews**: Hover timestamps for local & relative time, RFC 2047 encoded-words for decoded Unicode, and Base64 blocks for decoded text (first 100 lines) or inline PNG/JPEG/GIF previews with pixel dimensions.
-- **In-Place Transforms & Inspection Actions**: Decode/encode Base64 & Quoted-Printable, decode RFC 2047 headers, save attachments safely, generate Mermaid delivery reports (`email-delivery-report.md`), anonymize addresses & names, and preview sanitized HTML emails in your browser.
-- **Zero-Dependency MCP Server (`email-mcp-server.cjs`)**: Standalone stdio Model Context Protocol server exposing `parse_email`, `delivery_report`, `anonymize_email`, `decode_mime`, `extract_attachment`, and `preview_email` tools for AI agents and MCP clients.
-- **Dynamic Templates & Self-Contained Bundles**: `email-template-*` completions with live UTC timestamps, shipped as single zero-dependency `email-language-server.cjs` and `email-mcp-server.cjs` bundles on GitHub Releases.
+- Built-in navigation and code folding.
+- Hover previews and sanitized browser preview.
+- Decoding and encoding commands.
+- Save attachments to files.
+- Delivery reports.
+- Email address anonymization.
+- Ready-to-use email templates.
+- Zero-dependency stdio MCP server (`email-mcp-server.cjs`) and library exports.
 
 ## Ecosystem
 
@@ -18,9 +21,9 @@ A zero-runtime-dependency, editor-agnostic **Language Server Protocol (LSP)** an
 
 ```mermaid
 flowchart LR
-  Grammar["tree-sitter-email (Grammar & Queries)"] --> Toolkit["Email Toolkit"]
-  LSP["email-language-server (LSP Server)"] --> Toolkit
-  Ext["zed-email (Zed Extension)"] --> Toolkit
+  Grammar["tree-sitter-email (Grammar & Queries)"] --> Email["Email"]
+  LSP["email-language-server (LSP Server)"] --> Email
+  Ext["zed-email (Zed Extension)"] --> Email
 ```
 
 - **[email-language-server](https://github.com/mariozaizar/email-language-server)** *(this repo)*: Editor-agnostic LSP server adding outline navigation, LSP folding, `Message-ID` search, hovers, in-place decoders, attachment export, delivery reports, anonymization, and sanitized HTML preview.
@@ -30,7 +33,7 @@ flowchart LR
 
 ### Getting Started
 
-`email-language-server` is already integrated with our **[zed-email](https://mariozaizar.github.io/zed-email/)** extension—install `zed-email` in Zed and it downloads and runs the language server automatically.
+`email-language-server` is already integrated with our **[zed-email](https://mariozaizar.github.io/zed-email/)** extension: install `zed-email` in Zed and it downloads and runs the language server automatically.
 
 To use `email-language-server` standalone over stdio or with other LSP editors (Neovim, Helix, Emacs), follow **[INSTALL.md](INSTALL.md)**.
 
