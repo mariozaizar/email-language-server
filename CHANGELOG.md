@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-26
+
+### Changed
+
+- **Documentation & Landing Page (`README.md`, `INSTALL.md`, `docs/index.html`, `docs/styles.css`)**: Replaced the legacy 3-component `Ecosystem` section with a `Consumers` list in `README.md` and an updated 5-consumer ecosystem section on the landing page (`vscode-email`, `zed-email`, `jetbrains-email`, `antigravity-email`, and `grok-email`), refreshed hero/feature copy and CTAs, and updated `INSTALL.md` to cover all consumers and the TypeScript/ESM library package.
+
+### Removed
+
+- **`TODO.md`**: Migrated all remaining tracked items to GitHub Issues ([#16](https://github.com/mariozaizar/email-language-server/issues/16), [#17](https://github.com/mariozaizar/email-language-server/issues/17), [#18](https://github.com/mariozaizar/email-language-server/issues/18)) and removed `TODO.md`.
+
 ## [0.4.0] - 2026-12-26
 
 ### Added
@@ -67,7 +77,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Initial Standalone Release (`v0.0.1`)**: Extracted `email-ls` from [`mariozaizar/zed-email`](https://github.com/mariozaizar/zed-email) and renamed to **`email-language-server`** (`dist/email-language-server.cjs`), providing linear-time RFC 5322 / MIME / MBOX parsing, document outline, LSP folding, workspace `Message-ID` search, template completions, hover previews, in-place decoders/encoders, attachment extraction, Mermaid delivery reports, anonymization, and sanitized HTML browser preview.
 
-[Unreleased]: https://github.com/mariozaizar/email-language-server/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/mariozaizar/email-language-server/compare/v0.4.1...HEAD
+[0.4.1]: https://github.com/mariozaizar/email-language-server/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/mariozaizar/email-language-server/compare/v0.3.1...v0.4.0
 [0.3.1]: https://github.com/mariozaizar/email-language-server/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/mariozaizar/email-language-server/compare/v0.2.0...v0.3.0

@@ -12,14 +12,14 @@
         }
       } catch (_) {}
     </script>
-    <title>email-language-server — Editor-agnostic email LSP and MCP</title>
+    <title>email-language-server · Editor-agnostic email LSP and MCP</title>
     <meta
       name="description"
       content="Zero-runtime-dependency LSP and MCP server for raw email files (.eml, .mbox, .mbx, .mboxz, .msg) with outline navigation, folding, hover previews, MIME transforms, delivery reports, and sanitized HTML preview."
     >
     <link rel="icon" type="image/png" href="images/icon.png">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="email-language-server — Editor-agnostic email LSP and MCP">
+    <meta property="og:title" content="email-language-server · Editor-agnostic email LSP and MCP">
     <meta
       property="og:description"
       content="Zero-runtime-dependency LSP and MCP server for RFC 5322, MIME, and MBOX email files with outline navigation, folding, hover previews, transforms, delivery reports, and sanitized HTML preview."
@@ -27,7 +27,7 @@
     <meta property="og:url" content="https://mariozaizar.github.io/email-language-server/">
     <meta property="og:image" content="https://mariozaizar.github.io/email-language-server/images/social.png">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="email-language-server — Editor-agnostic email LSP and MCP">
+    <meta name="twitter:title" content="email-language-server · Editor-agnostic email LSP and MCP">
     <meta
       name="twitter:description"
       content="Zero-runtime-dependency LSP and MCP server for RFC 5322, MIME, and MBOX email files with outline navigation, folding, hover previews, transforms, delivery reports, and sanitized HTML preview."
@@ -68,7 +68,7 @@
 
         <nav class="nav-actions" aria-label="Primary">
           <div class="nav-links">
-            <a class="nav-link" href="#ecosystem">Get Started</a>
+            <a class="nav-link" href="#consumers">Get Started</a>
             <a
               class="nav-sponsor"
               href="https://github.com/sponsors/mariozaizar"
@@ -165,38 +165,27 @@
               Editor-agnostic email <span class="accent-text">LSP and MCP</span>
             </h1>
             <p class="hero-lead">
-              Zero-dependency LSP 3.17 and MCP stdio servers for RFC 5322, MIME, and MBOX email files—bringing
-              outline navigation, folding, hover previews, MIME decoders, delivery reports, and AI agent tools to any editor or MCP client.
+              Zero-dependency LSP 3.17 server, MCP stdio server, and TypeScript engine for RFC 5322, MIME, and MBOX email files, bringing
+              outline navigation, folding, hover previews, MIME decoders, delivery reports, and AI agent tools to any editor or host.
             </p>
 
             <div class="hero-actions">
               <a
                 class="button button-primary"
-                href="https://mariozaizar.github.io/zed-email/"
-              >
-                Use with zed-email
-              </a>
-              <a
-                class="button button-secondary"
                 href="https://github.com/mariozaizar/email-language-server/blob/main/INSTALL.md"
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                Setup CLI and others
+                Integration guide
               </a>
-            </div>
-
-            <div class="cli-box" aria-label="Run email-language-server over stdio">
-              <code id="cli-command" class="cli-code">node email-language-server.cjs --stdio</code>
-              <button
-                type="button"
-                id="copy-cli"
-                class="cli-copy"
-                aria-label="Copy CLI command"
+              <a
+                class="button button-secondary"
+                href="https://github.com/mariozaizar/email-language-server/releases/latest"
+                target="_blank"
+                rel="noopener noreferrer"
               >
-                Copy
-              </button>
-              <span id="copy-status" class="sr-only" aria-live="polite"></span>
+                Download latest release
+              </a>
             </div>
           </div>
 
@@ -235,7 +224,7 @@
               Interactive intelligence for raw email files
             </h2>
             <p class="features-subheading">
-              Single-file Node.js LSP and MCP bundles with zero runtime dependencies for .eml, .mbox, .mbx, .mboxz, and .msg buffers.
+              Single-file Node.js LSP, MCP, and ESM library bundles with zero runtime dependencies for .eml, .mbox, .mbx, .mboxz, and .msg files.
             </p>
           </div>
           <div class="features-grid">
@@ -264,7 +253,7 @@
               </div>
               <h3 class="feature-title">LSP code folding</h3>
               <p class="feature-desc">
-                Provides real non-indented folding ranges for MBOX messages, header blocks, nested MIME parts, and large Base64 payloads.
+                Collapse MBOX messages, header blocks, nested MIME parts, and large Base64 payloads with structural folding ranges.
               </p>
             </article>
 
@@ -290,7 +279,7 @@
               </div>
               <h3 class="feature-title">Rich hover previews</h3>
               <p class="feature-desc">
-                Hover timestamps for local and relative time, RFC 2047 encoded-words for Unicode, and Base64 blocks for text or inline PNG/JPEG/GIF previews.
+                Hover timestamps for local and relative time, RFC 2047 encoded-words for Unicode, and Base64 blocks for text or inline image previews and format notices.
               </p>
             </article>
 
@@ -356,57 +345,85 @@
         </div>
       </section>
 
-      <section id="ecosystem" class="ecosystem" aria-labelledby="ecosystem-heading">
+      <section id="consumers" class="consumers" aria-labelledby="consumers-heading">
         <div class="container">
-          <div class="features-header ecosystem-header">
-            <h2 id="ecosystem-heading" class="features-heading">
-              Part of the Email ecosystem
+          <div class="features-header consumers-header">
+            <h2 id="consumers-heading" class="features-heading">
+              Core of the Email ecosystem
             </h2>
             <p class="features-subheading">
-              Three focused components working together—use the full stack in Zed, or run email-language-server standalone in any LSP editor.
+              Editor extensions and AI agent plugins powered by <strong>email-language-server</strong>.
             </p>
           </div>
 
-          <div class="ecosystem-grid">
-            <article class="ecosystem-card">
-              <span class="ecosystem-badge">Grammar &amp; Queries</span>
-              <h3 class="feature-title">tree-sitter-email</h3>
+          <div class="consumers-grid">
+            <article class="consumer-card">
+              <span class="consumer-badge">Core Library</span>
+              <h3 class="feature-title">vscode-email</h3>
               <p class="feature-desc">
-                Grammar, Wasm-ready C external scanner, and editor queries for fast syntax trees, highlighting, and embedded injections.
+                Bundles the shared TypeScript engine for RFC 5322, MIME, and MBOX parsing, navigation, transforms, and sanitized previews.
               </p>
               <a
-                class="ecosystem-link"
-                href="https://mariozaizar.github.io/tree-sitter-email/"
+                class="consumer-link"
+                href="https://mariozaizar.github.io/vscode-email/"
               >
-                Explore grammar &rarr;
+                Explore vscode-email &rarr;
               </a>
             </article>
 
-            <article class="ecosystem-card ecosystem-card-active">
-              <span class="ecosystem-badge">This repository</span>
-              <h3 class="feature-title">email-language-server</h3>
-              <p class="feature-desc">
-                Editor-agnostic LSP server adding outline navigation, LSP folding, hover previews, in-place decoders, attachment export, and delivery reports.
-              </p>
-              <a
-                class="ecosystem-link"
-                href="https://mariozaizar.github.io/email-language-server/"
-              >
-                Explore LSP server &rarr;
-              </a>
-            </article>
-
-            <article class="ecosystem-card">
-              <span class="ecosystem-badge">Recommended Editor</span>
+            <article class="consumer-card">
+              <span class="consumer-badge">LSP Server</span>
               <h3 class="feature-title">zed-email</h3>
               <p class="feature-desc">
-                Thin Zed editor extension that wires tree-sitter-email, email-language-server, and authoring snippets together out of the box.
+                Runs as the stdio LSP server powering outlines, folding, Message-ID search, hovers, MIME code actions, and browser previews.
               </p>
               <a
-                class="ecosystem-link"
+                class="consumer-link"
                 href="https://mariozaizar.github.io/zed-email/"
               >
-                Visit zed-email &rarr;
+                Explore zed-email &rarr;
+              </a>
+            </article>
+
+            <article class="consumer-card">
+              <span class="consumer-badge">LSP Server</span>
+              <h3 class="feature-title">jetbrains-email</h3>
+              <p class="feature-desc">
+                Powers IntelliJ Platform LSP navigation, folding, inline PNG and GIF hover previews, code actions, and delivery reports.
+              </p>
+              <a
+                class="consumer-link"
+                href="https://mariozaizar.github.io/jetbrains-email/"
+              >
+                Explore jetbrains-email &rarr;
+              </a>
+            </article>
+
+            <article class="consumer-card">
+              <span class="consumer-badge">MCP Server</span>
+              <h3 class="feature-title">antigravity-email</h3>
+              <p class="feature-desc">
+                Exposes stdio MCP tools for structured email parsing, MIME decoding, delivery route analysis, anonymization, and safe previews.
+              </p>
+              <a
+                class="consumer-link"
+                href="https://mariozaizar.github.io/antigravity-email/"
+              >
+                Explore antigravity-email &rarr;
+              </a>
+            </article>
+
+            <article class="consumer-card">
+              <span class="consumer-badge">LSP &amp; MCP</span>
+              <h3 class="feature-title">grok-email</h3>
+              <p class="feature-desc">
+                Supplies both the stdio LSP server for editor navigation and MCP tools for agent-driven parsing, decoding, and anonymization.
+              </p>
+              <a
+                class="consumer-link"
+                href="https://mariozaizar.github.io/grok-email/"
+              >
+                Explore grok-email &rarr;
               </a>
             </article>
           </div>
