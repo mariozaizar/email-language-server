@@ -16,7 +16,7 @@ import {
 import { extractEmailPreviewData } from './previewHtml.js';
 
 const SERVER_NAME = 'email-mcp-server';
-const SERVER_VERSION = '0.1.0';
+const SERVER_VERSION = '0.2.0';
 const DEFAULT_PROTOCOL_VERSION = '2024-11-05';
 const MAX_EMAIL_BYTES = 50 * 1024 * 1024; // 50 MB guardrail
 

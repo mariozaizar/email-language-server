@@ -460,6 +460,12 @@ export function extractEmailPreviewData(documentText: string): EmailPreviewData 
 export interface PreviewRenderOptions {
   allowRemoteImages?: boolean;
   title?: string;
+  /** Setting key displayed in the CSP footer note. */
+  settingName?: string;
+  /** Constrain preview width to 960px centered for standalone browser tabs (default: true). */
+  constrainWidth?: boolean;
+  /** CSS font-family for plain-text email bodies. */
+  codeFontFamily?: string;
 }
 
 /**
@@ -475,10 +481,18 @@ export function buildEmailPreviewWebviewHtml(
   const headingTitle = options?.title?.trim()
     ? `Preview: ${options.title.trim()}`
     : 'Email preview';
+  const settingName =
+    options?.settingName?.trim() ||
+    'lsp.email-language-server.settings.preview.allowRemoteImages';
+  const constrainWidth = options?.constrainWidth !== false;
+  const codeFontFamily =
+    options?.codeFontFamily?.trim().replace(/[;{}<>]/g, '') ||
+    'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace';
   const imgSrc = allowRemoteImages ? 'data: https: http:' : 'data:';
+  const safeSettingName = escapeHtml(settingName);
   const footerNote = allowRemoteImages
-    ? 'Links and scripts are blocked for security. External images are enabled via <code>lsp.email-language-server.settings.preview.allowRemoteImages</code>.'
-    : 'External images, links, and scripts are blocked by default for privacy and security. Setting: <code>lsp.email-language-server.settings.preview.allowRemoteImages</code>.';
+    ? `Links and scripts are blocked for security. External images are enabled via <code>${safeSettingName}</code>.`
+    : `External images, links, and scripts are blocked by default for privacy and security. Setting: <code>${safeSettingName}</code>.`;
   const data = extractEmailPreviewData(documentText);
 
   const metaRows: string[] = [];
@@ -530,9 +544,7 @@ export function buildEmailPreviewWebviewHtml(
       background: #ffffff;
       line-height: 1.5;
     }
-    .zed-email-preview-shell {
-      max-width: 960px;
-      margin: 0 auto;
+    .email-preview-shell {${constrainWidth ? '\n      max-width: 960px;\n      margin: 0 auto;' : ''}
       padding: 16px !important;
       box-sizing: border-box;
       min-height: 100vh;
@@ -602,7 +614,7 @@ export function buildEmailPreviewWebviewHtml(
       margin: 0;
       white-space: pre-wrap;
       word-wrap: break-word;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-family: ${codeFontFamily};
       font-size: 0.92rem;
     }
     .email-empty {
@@ -617,7 +629,7 @@ export function buildEmailPreviewWebviewHtml(
   </style>
 </head>
 <body>
-  <div class="zed-email-preview-shell">
+  <div class="email-preview-shell">
     <header class="header-card">
       <h1 class="subject">${escapeHtml(headingTitle)}</h1>
       ${metaRows.length > 0 ? `<table class="meta-table">${metaRows.join('')}</table>` : ''}
