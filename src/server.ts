@@ -21,6 +21,7 @@ import {
 export interface EmailLsSettings {
   hover: {
     enabled: boolean;
+    inlineImages: boolean;
   };
   preview: {
     allowRemoteImages: boolean;
@@ -78,7 +79,7 @@ interface WorkspaceSymbolParams {
 const documents = new Map<string, string>();
 let workspaceRoots: string[] = [];
 let settings: EmailLsSettings = {
-  hover: { enabled: true },
+  hover: { enabled: true, inlineImages: false },
   preview: { allowRemoteImages: false },
 };
 let shutdownRequested = false;
@@ -91,6 +92,9 @@ function mergeSettings(raw: unknown): void {
   const hover = obj.hover as Record<string, unknown> | undefined;
   if (hover && typeof hover.enabled === 'boolean') {
     settings.hover.enabled = hover.enabled;
+  }
+  if (hover && typeof hover.inlineImages === 'boolean') {
+    settings.hover.inlineImages = hover.inlineImages;
   }
   const preview = obj.preview as Record<string, unknown> | undefined;
   if (preview && typeof preview.allowRemoteImages === 'boolean') {
@@ -136,7 +140,7 @@ const transport = new LspTransport(process.stdin, process.stdout, async (msg: Js
             },
             serverInfo: {
               name: 'email-language-server',
-              version: '0.3.0',
+              version: '0.3.1',
             },
           });
         }
@@ -203,7 +207,11 @@ const transport = new LspTransport(process.stdin, process.stdout, async (msg: Js
           }
           const text = p?.textDocument?.uri ? documents.get(p.textDocument.uri) : undefined;
           const hover =
-            text && p?.position ? buildDocumentHover(text, p.position) : null;
+            text && p?.position
+              ? buildDocumentHover(text, p.position, Date.now(), {
+                  inlineImages: settings.hover.inlineImages,
+                })
+              : null;
           transport.sendResponse(id, hover);
         }
         return;

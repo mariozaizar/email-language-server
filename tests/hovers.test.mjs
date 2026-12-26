@@ -91,6 +91,14 @@ test('buildBase64Hover extracts PNG dimensions and inline data URI from real att
   assert.ok(hover.markdown.includes('`image/png`'));
   assert.ok(hover.markdown.includes('64×64 px'));
   assert.ok(hover.markdown.includes('![Base64 image preview](data:image/png;base64,'));
+
+  const noInlineHover = buildBase64Hover(eml, b64Line, { inlineImages: false });
+  assert.ok(noInlineHover);
+  assert.equal(noInlineHover.kind, 'image');
+  assert.ok(noInlineHover.markdown.includes('`image/png`'));
+  assert.ok(noInlineHover.markdown.includes('64×64 px'));
+  assert.ok(!noInlineHover.markdown.includes('data:image/png'));
+  assert.ok(noInlineHover.markdown.includes('**Email: Save Attachment**'));
 });
 
 test('buildBase64Hover detects WebP, BMP, ICO, and SVG payloads with concise format notices', () => {
@@ -204,6 +212,30 @@ test('email-language-server stdio server responds to textDocument/hover and resp
       position: { line: 5, character: 5 },
     });
     assert.ok(b64Hover?.contents?.value.includes('Hello from Base64 hover test!'));
+
+    // LSP server omits data: URI image links by default (hover.inlineImages: false)
+    const imgEml = readFileSync(join(FIXTURES_DIR, 'attachments', 'base64_attachment.eml'), 'utf8');
+    const imgLines = imgEml.replace(/\r\n/g, '\n').split('\n');
+    const pngLine = imgLines.findIndex((l) => l.startsWith('iVBOR'));
+    const imgUri = 'file:///test-image-hover.eml';
+    client.openDocument(imgUri, imgEml);
+
+    const defaultImgHover = await client.request('textDocument/hover', {
+      textDocument: { uri: imgUri },
+      position: { line: pngLine, character: 5 },
+    });
+    assert.ok(defaultImgHover?.contents?.value.includes('`image/png`'));
+    assert.ok(!defaultImgHover?.contents?.value.includes('data:image/png'));
+
+    // Opting in via workspace/didChangeConfiguration enables inline data: URIs
+    client.notify('workspace/didChangeConfiguration', {
+      settings: { hover: { inlineImages: true } },
+    });
+    const inlineImgHover = await client.request('textDocument/hover', {
+      textDocument: { uri: imgUri },
+      position: { line: pngLine, character: 5 },
+    });
+    assert.ok(inlineImgHover?.contents?.value.includes('![Base64 image preview](data:image/png;base64,'));
 
     // Disable hovers via workspace/didChangeConfiguration
     client.notify('workspace/didChangeConfiguration', {
