@@ -391,6 +391,12 @@ function detectImageMetadata(bytes: Uint8Array): ImageMetadata | null {
 export interface Base64HoverOptions {
   /** Action label shown in oversized-image and binary payload hints. */
   saveAttachmentAction?: string;
+  /**
+   * Emit `![Base64 image preview](data:...)` Markdown for PNG/JPEG/GIF payloads
+   * under 1 MB (default: `true`). Set to `false` for LSP clients (such as Zed)
+   * that render Markdown images in hovers as clickable `data:` links.
+   */
+  inlineImages?: boolean;
 }
 
 /**
@@ -433,6 +439,7 @@ export function buildBase64Hover(
   }
 
   const actionLabel = options?.saveAttachmentAction?.trim() || '**Email: Save Attachment**';
+  const inlineImages = options?.inlineImages !== false;
 
   const img = detectImageMetadata(bytes);
   if (img) {
@@ -444,6 +451,14 @@ export function buildBase64Hover(
         startLine,
         endLine,
         markdown: `${header}\n\n*Inline hover preview is not supported for ${img.label} images; use ${actionLabel} to extract it to disk.*`,
+      };
+    }
+    if (!inlineImages) {
+      return {
+        kind: 'image',
+        startLine,
+        endLine,
+        markdown: `${header}\n\n*Use ${actionLabel} to extract it to disk, or **Email: Preview Contents in Browser** to view inline images.*`,
       };
     }
     if (bytes.byteLength <= MAX_HOVER_IMAGE_BYTES) {
@@ -498,7 +513,8 @@ export function buildBase64Hover(
 export function buildDocumentHover(
   documentText: string,
   position: Position,
-  nowMs: number = Date.now()
+  nowMs: number = Date.now(),
+  base64Options?: Base64HoverOptions
 ): Hover | null {
   const lines = documentText.replace(/\r\n/g, '\n').split('\n');
   const lineText = lines[position.line];
@@ -528,7 +544,7 @@ export function buildDocumentHover(
     };
   }
 
-  const b64 = buildBase64Hover(documentText, position.line);
+  const b64 = buildBase64Hover(documentText, position.line, base64Options);
   if (b64) {
     const col = Math.max(0, Math.min(position.character, lineText.length));
     return {

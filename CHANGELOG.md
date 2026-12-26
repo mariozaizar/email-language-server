@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-26
+
+### Fixed
+
+- **LSP Base64 Image Hover (`src/hoverHelpers.ts`, `src/server.ts`)**: Added `inlineImages` option to `Base64HoverOptions` (default `true` for library callers such as `vscode-email`) and `hover.inlineImages` LSP setting (default `false` in `email-language-server`). Clients such as Zed that do not render `data:` URI images inside LSP hover popovers now receive clean image metadata and action hints instead of a broken clickable `data:` link.
+
 ## [0.3.0] - 2026-12-26
 
 ### Added
@@ -51,7 +57,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Initial Standalone Release (`v0.0.1`)**: Extracted `email-ls` from [`mariozaizar/zed-email`](https://github.com/mariozaizar/zed-email) and renamed to **`email-language-server`** (`dist/email-language-server.cjs`), providing linear-time RFC 5322 / MIME / MBOX parsing, document outline, LSP folding, workspace `Message-ID` search, template completions, hover previews, in-place decoders/encoders, attachment extraction, Mermaid delivery reports, anonymization, and sanitized HTML browser preview.
 
-[Unreleased]: https://github.com/mariozaizar/email-language-server/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/mariozaizar/email-language-server/compare/v0.3.1...HEAD
+[0.3.1]: https://github.com/mariozaizar/email-language-server/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/mariozaizar/email-language-server/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/mariozaizar/email-language-server/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/mariozaizar/email-language-server/compare/v0.0.2...v0.1.0
