@@ -93,6 +93,83 @@ test('buildBase64Hover extracts PNG dimensions and inline data URI from real att
   assert.ok(hover.markdown.includes('![Base64 image preview](data:image/png;base64,'));
 });
 
+test('buildBase64Hover detects WebP, BMP, ICO, and SVG payloads with concise format notices', () => {
+  // WebP (VP8X 320x240)
+  const webp = Buffer.alloc(30);
+  webp.write('RIFF', 0, 'ascii');
+  webp.writeUInt32LE(22, 4);
+  webp.write('WEBP', 8, 'ascii');
+  webp.write('VP8X', 12, 'ascii');
+  webp.writeUInt32LE(10, 16);
+  const webpW = 320 - 1;
+  const webpH = 240 - 1;
+  webp[24] = webpW & 0xff;
+  webp[25] = (webpW >> 8) & 0xff;
+  webp[26] = (webpW >> 16) & 0xff;
+  webp[27] = webpH & 0xff;
+  webp[28] = (webpH >> 8) & 0xff;
+  webp[29] = (webpH >> 16) & 0xff;
+
+  const webpDoc = `Content-Type: image/webp\nContent-Transfer-Encoding: base64\n\n${webp.toString('base64')}\n`;
+  const webpHover = buildBase64Hover(webpDoc, 3);
+  assert.ok(webpHover);
+  assert.equal(webpHover.kind, 'image');
+  assert.ok(webpHover.markdown.includes('`image/webp`'));
+  assert.ok(webpHover.markdown.includes('320×240 px'));
+  assert.ok(webpHover.markdown.includes('WebP images'));
+  assert.ok(!webpHover.markdown.includes('data:image/webp'));
+
+  // BMP (BITMAPINFOHEADER 64x32)
+  const bmp = Buffer.alloc(54);
+  bmp.write('BM', 0, 'ascii');
+  bmp.writeUInt32LE(54, 2);
+  bmp.writeUInt32LE(40, 14);
+  bmp.writeInt32LE(64, 18);
+  bmp.writeInt32LE(32, 22);
+
+  const bmpDoc = `Content-Type: image/bmp\nContent-Transfer-Encoding: base64\n\n${bmp.toString('base64')}\n`;
+  const bmpHover = buildBase64Hover(bmpDoc, 3);
+  assert.ok(bmpHover);
+  assert.equal(bmpHover.kind, 'image');
+  assert.ok(bmpHover.markdown.includes('`image/bmp`'));
+  assert.ok(bmpHover.markdown.includes('64×32 px'));
+  assert.ok(bmpHover.markdown.includes('BMP images'));
+  assert.ok(!bmpHover.markdown.includes('data:image/bmp'));
+
+  // ICO (16x16)
+  const ico = Buffer.alloc(22);
+  ico.writeUInt16LE(0, 0);
+  ico.writeUInt16LE(1, 2);
+  ico.writeUInt16LE(1, 4);
+  ico[6] = 16;
+  ico[7] = 16;
+
+  const icoDoc = `Content-Type: image/x-icon\nContent-Transfer-Encoding: base64\n\n${ico.toString('base64')}\n`;
+  const icoHover = buildBase64Hover(icoDoc, 3);
+  assert.ok(icoHover);
+  assert.equal(icoHover.kind, 'image');
+  assert.ok(icoHover.markdown.includes('`image/x-icon`'));
+  assert.ok(icoHover.markdown.includes('16×16 px'));
+  assert.ok(icoHover.markdown.includes('ICO images'));
+  assert.ok(!icoHover.markdown.includes('data:image/x-icon'));
+
+  // SVG (with XML prolog, custom saveAttachmentAction)
+  const svg = Buffer.from(
+    '<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"><circle cx="12" cy="12" r="10"/></svg>',
+    'utf8'
+  );
+  const svgDoc = `Content-Type: image/svg+xml\nContent-Transfer-Encoding: base64\n\n${svg.toString('base64')}\n`;
+  const svgHover = buildBase64Hover(svgDoc, 3, {
+    saveAttachmentAction: '**Email > Save Attachment**',
+  });
+  assert.ok(svgHover);
+  assert.equal(svgHover.kind, 'image');
+  assert.ok(svgHover.markdown.includes('`image/svg+xml`'));
+  assert.ok(svgHover.markdown.includes('SVG images'));
+  assert.ok(svgHover.markdown.includes('**Email > Save Attachment**'));
+  assert.ok(!svgHover.markdown.includes('data:image/svg+xml'));
+});
+
 test('email-language-server stdio server responds to textDocument/hover and respects hover.enabled', async () => {
   const client = new LspTestClient();
   try {

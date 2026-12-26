@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-26
+
+### Added
+
+- **Extended Image Format Notices in Base64 Hover (`src/hoverHelpers.ts`)**: Added magic-byte and dimension detection for `WebP` (`VP8`, `VP8L`, `VP8X`), `BMP` (`BITMAPINFOHEADER`, `BITMAPCOREHEADER`), `ICO`/`CUR`, and `SVG` payloads in `buildBase64Hover`, displaying a concise format notice (with MIME type, pixel dimensions when available, byte size, and save-attachment hint) instead of falling back to generic binary or raw text previews.
+
 ## [0.2.0] - 2026-12-25
 
 ### Added
@@ -45,7 +51,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Initial Standalone Release (`v0.0.1`)**: Extracted `email-ls` from [`mariozaizar/zed-email`](https://github.com/mariozaizar/zed-email) and renamed to **`email-language-server`** (`dist/email-language-server.cjs`), providing linear-time RFC 5322 / MIME / MBOX parsing, document outline, LSP folding, workspace `Message-ID` search, template completions, hover previews, in-place decoders/encoders, attachment extraction, Mermaid delivery reports, anonymization, and sanitized HTML browser preview.
 
-[Unreleased]: https://github.com/mariozaizar/email-language-server/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/mariozaizar/email-language-server/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/mariozaizar/email-language-server/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/mariozaizar/email-language-server/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/mariozaizar/email-language-server/compare/v0.0.2...v0.1.0
 [0.0.2]: https://github.com/mariozaizar/email-language-server/compare/v0.0.1...v0.0.2
