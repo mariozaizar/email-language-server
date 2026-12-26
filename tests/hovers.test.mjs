@@ -61,6 +61,24 @@ test('buildBase64Hover decodes text, escapes code fences, and truncates >100 lin
   assert.ok(hover.markdown.includes('20 more lines truncated'));
 });
 
+test('buildBase64Hover supports custom saveAttachmentAction wording for binary payloads', () => {
+  const binaryBytes = Buffer.from([0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08, 0x09, 0x0a, 0x0b, 0x0c, 0x0d, 0x0e, 0x0f]);
+  const b64 = binaryBytes.toString('base64');
+  const doc = `Content-Transfer-Encoding: base64\n\n${b64}\n`;
+
+  const defaultHover = buildBase64Hover(doc, 2);
+  assert.ok(defaultHover);
+  assert.equal(defaultHover.kind, 'binary');
+  assert.ok(defaultHover.markdown.includes('**Email: Save Attachment**'));
+  assert.ok(!defaultHover.markdown.includes('Code Action'));
+
+  const customHover = buildBase64Hover(doc, 2, {
+    saveAttachmentAction: '**Email > Save Attachment**',
+  });
+  assert.ok(customHover);
+  assert.ok(customHover.markdown.includes('**Email > Save Attachment**'));
+});
+
 test('buildBase64Hover extracts PNG dimensions and inline data URI from real attachment fixture', () => {
   const eml = readFileSync(join(FIXTURES_DIR, 'attachments', 'base64_attachment.eml'), 'utf8');
   const lines = eml.replace(/\r\n/g, '\n').split('\n');

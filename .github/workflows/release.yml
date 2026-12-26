@@ -113,17 +113,22 @@ jobs:
 
       - name: Build email-language-server release bundles
         if: steps.vars.outputs.skip != 'true'
+        env:
+          VERSION: ${{ steps.vars.outputs.version }}
         run: |
           npm ci
           npm test
+          npm pack
           sha256sum dist/email-language-server.cjs > dist/email-language-server.cjs.sha256
           sha256sum dist/email-mcp-server.cjs > dist/email-mcp-server.cjs.sha256
+          sha256sum "email-language-server-${VERSION}.tgz" > "email-language-server-${VERSION}.tgz.sha256"
 
       - name: Publish GitHub Release
         if: steps.vars.outputs.skip != 'true'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ steps.vars.outputs.tag }}
+          VERSION: ${{ steps.vars.outputs.version }}
         run: |
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release edit "$TAG" --notes-file RELEASE_NOTES.md
@@ -132,6 +137,8 @@ jobs:
               dist/email-language-server.cjs.sha256 \
               dist/email-mcp-server.cjs \
               dist/email-mcp-server.cjs.sha256 \
+              "email-language-server-${VERSION}.tgz" \
+              "email-language-server-${VERSION}.tgz.sha256" \
               --clobber
           else
             gh release create "$TAG" \
@@ -139,6 +146,8 @@ jobs:
               dist/email-language-server.cjs.sha256 \
               dist/email-mcp-server.cjs \
               dist/email-mcp-server.cjs.sha256 \
+              "email-language-server-${VERSION}.tgz" \
+              "email-language-server-${VERSION}.tgz.sha256" \
               --title "$TAG" \
               --notes-file RELEASE_NOTES.md
           fi

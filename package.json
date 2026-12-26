@@ -1,6 +1,6 @@
 {
   "name": "email-language-server",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "homepage": "https://mariozaizar.github.io/email-language-server/",
   "description": "Editor-agnostic Language Server Protocol (LSP) and Model Context Protocol (MCP) server for RFC 5322, MIME, and MBOX email files",
   "license": "MIT",
@@ -10,13 +10,31 @@
     "url": "https://github.com/mariozaizar/email-language-server.git"
   },
   "type": "module",
+  "main": "./dist/lib.mjs",
+  "types": "./dist/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/lib.mjs",
+      "default": "./dist/lib.mjs"
+    }
+  },
+  "files": [
+    "dist/lib.mjs",
+    "dist/types",
+    "dist/email-language-server.cjs",
+    "dist/email-mcp-server.cjs",
+    "README.md",
+    "LICENSE.md"
+  ],
   "bin": {
     "email-language-server": "./dist/email-language-server.cjs",
     "email-mcp-server": "./dist/email-mcp-server.cjs"
   },
   "scripts": {
     "check-types": "tsc --noEmit",
-    "build": "npm run check-types && node esbuild.mjs",
+    "build:types": "tsc --noEmit false --emitDeclarationOnly --declaration --outDir dist/types",
+    "build": "npm run check-types && node esbuild.mjs && npm run build:types",
     "test": "npm run build && node --test tests/*.test.mjs"
   },
   "devDependencies": {

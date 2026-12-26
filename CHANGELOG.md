@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-25
+
+### Added
+
+- **Library Package Exports & TypeScript Declarations (`dist/lib.mjs`, `dist/types/index.d.ts`)**: Added `exports`, `main`, `types`, `files`, and `build:types` to `package.json` so Node.js/TypeScript consumers (such as `vscode-email`) can bundle the shared email engine directly with full type definitions and zero runtime dependencies.
+- **GitHub Release Tarball (`email-language-server-0.2.0.tgz`)**: Updated `.github/workflows/release.yml` to publish `npm pack` tarballs and SHA-256 checksums alongside the standalone LSP and MCP bundles.
+- **Editor-Neutral Preview & Hover Options**: Added `settingName`, `constrainWidth`, and `codeFontFamily` options to `buildEmailPreviewWebviewHtml` (`src/previewHtml.ts`) and `saveAttachmentAction` to `buildBase64Hover` (`src/hoverHelpers.ts`).
+
+### Changed
+
+- Renamed the preview wrapper CSS class from `.zed-email-preview-shell` to `.email-preview-shell` and updated default oversized-image and binary Base64 hover hints to editor-neutral wording.
+
 ## [0.1.0] - 2026-12-21
 
 ### Added
@@ -33,7 +45,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Initial Standalone Release (`v0.0.1`)**: Extracted `email-ls` from [`mariozaizar/zed-email`](https://github.com/mariozaizar/zed-email) and renamed to **`email-language-server`** (`dist/email-language-server.cjs`), providing linear-time RFC 5322 / MIME / MBOX parsing, document outline, LSP folding, workspace `Message-ID` search, template completions, hover previews, in-place decoders/encoders, attachment extraction, Mermaid delivery reports, anonymization, and sanitized HTML browser preview.
 
-[Unreleased]: https://github.com/mariozaizar/email-language-server/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/mariozaizar/email-language-server/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/mariozaizar/email-language-server/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/mariozaizar/email-language-server/compare/v0.0.2...v0.1.0
 [0.0.2]: https://github.com/mariozaizar/email-language-server/compare/v0.0.1...v0.0.2
 [0.0.1]: https://github.com/mariozaizar/email-language-server/releases/tag/v0.0.1

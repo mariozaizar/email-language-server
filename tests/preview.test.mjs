@@ -38,6 +38,22 @@ test('buildEmailPreviewWebviewHtml sanitizes scripts/event handlers and blocks r
   assert.ok(htmlRemote.includes("img-src data: https: http:;"));
 });
 
+test('buildEmailPreviewWebviewHtml supports editor-neutral layout, settingName, and codeFontFamily options', () => {
+  const eml = 'From: Alice <alice@example.com>\nSubject: Plain\n\nHello world.\n';
+  const html = buildEmailPreviewWebviewHtml(eml, {
+    title: 'plain.eml',
+    settingName: 'email.preview.allowRemoteImages',
+    constrainWidth: false,
+    codeFontFamily: 'var(--vscode-editor-font-family, monospace)',
+  });
+
+  assert.ok(html.includes('class="email-preview-shell"'));
+  assert.ok(!html.includes('zed-email-preview-shell'));
+  assert.ok(!html.includes('max-width: 960px;'));
+  assert.ok(html.includes('<code>email.preview.allowRemoteImages</code>'));
+  assert.ok(html.includes('font-family: var(--vscode-editor-font-family, monospace);'));
+});
+
 test('buildEmailPreviewWebviewHtml resolves inline cid: images and lists attachments', () => {
   const eml = readFileSync(join(FIXTURES_DIR, 'multipart', 'nested_multipart.eml'), 'utf8');
   const html = buildEmailPreviewWebviewHtml(eml, { title: 'nested_multipart.eml' });

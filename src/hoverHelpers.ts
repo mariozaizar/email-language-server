@@ -268,12 +268,21 @@ function detectImageMetadata(bytes: Uint8Array): ImageMetadata | null {
   return null;
 }
 
+export interface Base64HoverOptions {
+  /** Action label shown in oversized-image and binary payload hints. */
+  saveAttachmentAction?: string;
+}
+
 /**
  * Detect a contiguous Base64 block at `lineNumber` and build either image
  * metadata (format, dimensions, size), a binary notice, or a decoded text
  * preview (first 100 lines, code-fence safe).
  */
-export function buildBase64Hover(documentText: string, lineNumber: number): Base64HoverResult | null {
+export function buildBase64Hover(
+  documentText: string,
+  lineNumber: number,
+  options?: Base64HoverOptions
+): Base64HoverResult | null {
   const lines = documentText.replace(/\r\n/g, '\n').split('\n');
   if (lineNumber < 0 || lineNumber >= lines.length) {
     return null;
@@ -303,6 +312,8 @@ export function buildBase64Hover(documentText: string, lineNumber: number): Base
     return null;
   }
 
+  const actionLabel = options?.saveAttachmentAction?.trim() || '**Email: Save Attachment**';
+
   const img = detectImageMetadata(bytes);
   if (img) {
     const dims = img.width && img.height ? `, ${img.width}×${img.height} px` : '';
@@ -320,7 +331,7 @@ export function buildBase64Hover(documentText: string, lineNumber: number): Base
       kind: 'image',
       startLine,
       endLine,
-      markdown: `${header}\n\n*Image too large for inline hover; use Code Action **Email: Save Attachment** to extract it to disk.*`,
+      markdown: `${header}\n\n*Image too large for inline hover; use ${actionLabel} to extract it to disk.*`,
     };
   }
 
@@ -329,7 +340,7 @@ export function buildBase64Hover(documentText: string, lineNumber: number): Base
       kind: 'binary',
       startLine,
       endLine,
-      markdown: `**Binary Base64 Payload** (${formatByteSize(bytes.byteLength)})\n\n*Use Code Action **Email: Save Attachment** to extract this payload to disk.*`,
+      markdown: `**Binary Base64 Payload** (${formatByteSize(bytes.byteLength)})\n\n*Use ${actionLabel} to extract this payload to disk.*`,
     };
   }
 
