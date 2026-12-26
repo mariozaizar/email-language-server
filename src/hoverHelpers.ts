@@ -191,17 +191,28 @@ export function buildEncodedWordHover(
   return null;
 }
 
+export type Base64ImageMime =
+  | 'image/png'
+  | 'image/jpeg'
+  | 'image/gif'
+  | 'image/webp'
+  | 'image/bmp'
+  | 'image/x-icon'
+  | 'image/svg+xml';
+
+export const DEFAULT_LIBRARY_INLINE_IMAGE_FORMATS: readonly Base64ImageMime[] = [
+  'image/png',
+  'image/jpeg',
+  'image/gif',
+];
+
+export const DEFAULT_LSP_INLINE_IMAGE_FORMATS: readonly Base64ImageMime[] = [
+  'image/png',
+];
+
 interface ImageMetadata {
-  mime:
-    | 'image/png'
-    | 'image/jpeg'
-    | 'image/gif'
-    | 'image/webp'
-    | 'image/bmp'
-    | 'image/x-icon'
-    | 'image/svg+xml';
+  mime: Base64ImageMime;
   label: string;
-  inlineSupported: boolean;
   width: number | null;
   height: number | null;
 }
@@ -218,7 +229,7 @@ function detectImageMetadata(bytes: Uint8Array): ImageMetadata | null {
     const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
     const width = bytes.length >= 24 ? view.getUint32(16, false) : null;
     const height = bytes.length >= 24 ? view.getUint32(20, false) : null;
-    return { mime: 'image/png', label: 'PNG', inlineSupported: true, width, height };
+    return { mime: 'image/png', label: 'PNG', width, height };
   }
 
   // GIF: "GIF8" + 2-byte LE width/height at offsets 6..10
@@ -232,7 +243,7 @@ function detectImageMetadata(bytes: Uint8Array): ImageMetadata | null {
     const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
     const width = bytes.length >= 10 ? view.getUint16(6, true) : null;
     const height = bytes.length >= 10 ? view.getUint16(8, true) : null;
-    return { mime: 'image/gif', label: 'GIF', inlineSupported: true, width, height };
+    return { mime: 'image/gif', label: 'GIF', width, height };
   }
 
   // JPEG: SOI (FF D8 FF), scan markers for SOF0/SOF1/SOF2 (C0/C1/C2)
@@ -267,11 +278,11 @@ function detectImageMetadata(bytes: Uint8Array): ImageMetadata | null {
       ) {
         const height = view.getUint16(offset + 3, false);
         const width = view.getUint16(offset + 5, false);
-        return { mime: 'image/jpeg', label: 'JPEG', inlineSupported: true, width, height };
+        return { mime: 'image/jpeg', label: 'JPEG', width, height };
       }
       offset += segLen;
     }
-    return { mime: 'image/jpeg', label: 'JPEG', inlineSupported: true, width: null, height: null };
+    return { mime: 'image/jpeg', label: 'JPEG', width: null, height: null };
   }
 
   // WebP: "RIFF" + 4-byte size + "WEBP" + VP8 / VP8L / VP8X chunk
@@ -325,7 +336,7 @@ function detectImageMetadata(bytes: Uint8Array): ImageMetadata | null {
       width = (bytes[24] | (bytes[25] << 8) | (bytes[26] << 16)) + 1;
       height = (bytes[27] | (bytes[28] << 8) | (bytes[29] << 16)) + 1;
     }
-    return { mime: 'image/webp', label: 'WebP', inlineSupported: false, width, height };
+    return { mime: 'image/webp', label: 'WebP', width, height };
   }
 
   // BMP: "BM" + 4-byte size + 4 reserved zero bytes + DIB header
@@ -349,7 +360,7 @@ function detectImageMetadata(bytes: Uint8Array): ImageMetadata | null {
       width = view.getUint16(18, true);
       height = view.getUint16(20, true);
     }
-    return { mime: 'image/bmp', label: 'BMP', inlineSupported: false, width, height };
+    return { mime: 'image/bmp', label: 'BMP', width, height };
   }
 
   // ICO / CUR: 00 00 01 00 (ICO) or 00 00 02 00 (CUR) + uint16 LE image count >= 1
@@ -369,7 +380,7 @@ function detectImageMetadata(bytes: Uint8Array): ImageMetadata | null {
         width = bytes[6] === 0 ? 256 : bytes[6];
         height = bytes[7] === 0 ? 256 : bytes[7];
       }
-      return { mime: 'image/x-icon', label: 'ICO', inlineSupported: false, width, height };
+      return { mime: 'image/x-icon', label: 'ICO', width, height };
     }
   }
 
@@ -382,7 +393,7 @@ function detectImageMetadata(bytes: Uint8Array): ImageMetadata | null {
     /^<svg(?=[\s/>])/i.test(head) ||
     ((head.startsWith('<?xml') || /^<!DOCTYPE\s+svg/i.test(head)) && /<svg(?=[\s/>])/i.test(head))
   ) {
-    return { mime: 'image/svg+xml', label: 'SVG', inlineSupported: false, width: null, height: null };
+    return { mime: 'image/svg+xml', label: 'SVG', width: null, height: null };
   }
 
   return null;
@@ -392,11 +403,17 @@ export interface Base64HoverOptions {
   /** Action label shown in oversized-image and binary payload hints. */
   saveAttachmentAction?: string;
   /**
-   * Emit `![Base64 image preview](data:...)` Markdown for PNG/JPEG/GIF payloads
-   * under 1 MB (default: `true`). Set to `false` for LSP clients (such as Zed)
-   * that render Markdown images in hovers as clickable `data:` links.
+   * Emit `![Base64 image preview](data:...)` Markdown for allowed image formats
+   * under 1 MB (default: `true`). Set to `false` to disable all inline `data:`
+   * image previews in hover tooltips.
    */
   inlineImages?: boolean;
+  /**
+   * MIME types allowed to render as inline `data:` images when `inlineImages`
+   * is `true`. Defaults to `['image/png', 'image/jpeg', 'image/gif']` for
+   * library callers; the LSP server defaults to `['image/png']`.
+   */
+  inlineImageFormats?: readonly string[];
 }
 
 /**
@@ -440,25 +457,30 @@ export function buildBase64Hover(
 
   const actionLabel = options?.saveAttachmentAction?.trim() || '**Email: Save Attachment**';
   const inlineImages = options?.inlineImages !== false;
+  const allowedFormats = new Set(
+    (options?.inlineImageFormats ?? DEFAULT_LIBRARY_INLINE_IMAGE_FORMATS).map((fmt) =>
+      fmt.trim().toLowerCase()
+    )
+  );
 
   const img = detectImageMetadata(bytes);
   if (img) {
     const dims = img.width && img.height ? `, ${img.width}×${img.height} px` : '';
     const header = `**Base64 Image** (\`${img.mime}\`${dims}, ${formatByteSize(bytes.byteLength)})`;
-    if (!img.inlineSupported) {
-      return {
-        kind: 'image',
-        startLine,
-        endLine,
-        markdown: `${header}\n\n*Inline hover preview is not supported for ${img.label} images; use ${actionLabel} to extract it to disk.*`,
-      };
-    }
     if (!inlineImages) {
       return {
         kind: 'image',
         startLine,
         endLine,
         markdown: `${header}\n\n*Use ${actionLabel} to extract it to disk, or **Email: Preview Contents in Browser** to view inline images.*`,
+      };
+    }
+    if (!allowedFormats.has(img.mime)) {
+      return {
+        kind: 'image',
+        startLine,
+        endLine,
+        markdown: `${header}\n\n*Inline hover preview is not enabled for ${img.label} images; use ${actionLabel} to extract it to disk, or **Email: Preview Contents in Browser** to view inline images.*`,
       };
     }
     if (bytes.byteLength <= MAX_HOVER_IMAGE_BYTES) {

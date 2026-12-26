@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-26
+
+### Added
+
+- **Per-Format Inline Image Hover Configuration (`src/hoverHelpers.ts`, `src/server.ts`)**: Added `inlineImageFormats` to `Base64HoverOptions` and `hover.inlineImageFormats` to LSP settings, along with `DEFAULT_LIBRARY_INLINE_IMAGE_FORMATS` (`['image/png', 'image/jpeg', 'image/gif']`) and `DEFAULT_LSP_INLINE_IMAGE_FORMATS` (`['image/png']`).
+
+### Changed
+
+- **LSP Default Inline Image Hover**: Restored `hover.inlineImages: true` as the LSP default with `hover.inlineImageFormats: ['image/png']`, so PNG previews render inline out of the box in Zed and JetBrains while non-enabled formats (`JPEG`, `GIF`, `WebP`, `BMP`, `ICO`, `SVG`) show clean metadata and action notices without broken `data:` links. Clients such as `jetbrains-email` (`['image/png', 'image/gif']`) can configure their supported MIME types via `initializationOptions` or `workspace/didChangeConfiguration`.
+
 ## [0.3.1] - 2026-12-26
 
 ### Fixed
@@ -57,7 +67,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Initial Standalone Release (`v0.0.1`)**: Extracted `email-ls` from [`mariozaizar/zed-email`](https://github.com/mariozaizar/zed-email) and renamed to **`email-language-server`** (`dist/email-language-server.cjs`), providing linear-time RFC 5322 / MIME / MBOX parsing, document outline, LSP folding, workspace `Message-ID` search, template completions, hover previews, in-place decoders/encoders, attachment extraction, Mermaid delivery reports, anonymization, and sanitized HTML browser preview.
 
-[Unreleased]: https://github.com/mariozaizar/email-language-server/compare/v0.3.1...HEAD
+[Unreleased]: https://github.com/mariozaizar/email-language-server/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/mariozaizar/email-language-server/compare/v0.3.1...v0.4.0
 [0.3.1]: https://github.com/mariozaizar/email-language-server/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/mariozaizar/email-language-server/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/mariozaizar/email-language-server/compare/v0.1.0...v0.2.0

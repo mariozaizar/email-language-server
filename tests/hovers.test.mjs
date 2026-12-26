@@ -99,6 +99,11 @@ test('buildBase64Hover extracts PNG dimensions and inline data URI from real att
   assert.ok(noInlineHover.markdown.includes('64×64 px'));
   assert.ok(!noInlineHover.markdown.includes('data:image/png'));
   assert.ok(noInlineHover.markdown.includes('**Email: Save Attachment**'));
+
+  const gifOnlyHover = buildBase64Hover(eml, b64Line, { inlineImageFormats: ['image/gif'] });
+  assert.ok(gifOnlyHover);
+  assert.ok(!gifOnlyHover.markdown.includes('data:image/png'));
+  assert.ok(gifOnlyHover.markdown.includes('PNG images'));
 });
 
 test('buildBase64Hover detects WebP, BMP, ICO, and SVG payloads with concise format notices', () => {
@@ -213,29 +218,47 @@ test('email-language-server stdio server responds to textDocument/hover and resp
     });
     assert.ok(b64Hover?.contents?.value.includes('Hello from Base64 hover test!'));
 
-    // LSP server omits data: URI image links by default (hover.inlineImages: false)
-    const imgEml = readFileSync(join(FIXTURES_DIR, 'attachments', 'base64_attachment.eml'), 'utf8');
+    // LSP server enables inline image/png by default, while JPEG/GIF show format notices
+    const imgEml = readFileSync(join(FIXTURES_DIR, 'attachments', 'image_formats.eml'), 'utf8');
     const imgLines = imgEml.replace(/\r\n/g, '\n').split('\n');
     const pngLine = imgLines.findIndex((l) => l.startsWith('iVBOR'));
+    const jpgLine = imgLines.findIndex((l) => l.startsWith('/9j/'));
     const imgUri = 'file:///test-image-hover.eml';
     client.openDocument(imgUri, imgEml);
 
-    const defaultImgHover = await client.request('textDocument/hover', {
+    const defaultPngHover = await client.request('textDocument/hover', {
       textDocument: { uri: imgUri },
       position: { line: pngLine, character: 5 },
     });
-    assert.ok(defaultImgHover?.contents?.value.includes('`image/png`'));
-    assert.ok(!defaultImgHover?.contents?.value.includes('data:image/png'));
+    assert.ok(defaultPngHover?.contents?.value.includes('![Base64 image preview](data:image/png;base64,'));
 
-    // Opting in via workspace/didChangeConfiguration enables inline data: URIs
-    client.notify('workspace/didChangeConfiguration', {
-      settings: { hover: { inlineImages: true } },
+    const defaultJpgHover = await client.request('textDocument/hover', {
+      textDocument: { uri: imgUri },
+      position: { line: jpgLine, character: 5 },
     });
-    const inlineImgHover = await client.request('textDocument/hover', {
+    assert.ok(defaultJpgHover?.contents?.value.includes('`image/jpeg`'));
+    assert.ok(!defaultJpgHover?.contents?.value.includes('data:image/jpeg'));
+
+    // Opting into JPEG via workspace/didChangeConfiguration enables inline JPEG data URIs
+    client.notify('workspace/didChangeConfiguration', {
+      settings: { hover: { inlineImageFormats: ['image/png', 'image/jpeg'] } },
+    });
+    const inlineJpgHover = await client.request('textDocument/hover', {
+      textDocument: { uri: imgUri },
+      position: { line: jpgLine, character: 5 },
+    });
+    assert.ok(inlineJpgHover?.contents?.value.includes('![Base64 image preview](data:image/jpeg;base64,'));
+
+    // Disabling inlineImages turns off PNG inline preview as well
+    client.notify('workspace/didChangeConfiguration', {
+      settings: { hover: { inlineImages: false } },
+    });
+    const disabledInlinePngHover = await client.request('textDocument/hover', {
       textDocument: { uri: imgUri },
       position: { line: pngLine, character: 5 },
     });
-    assert.ok(inlineImgHover?.contents?.value.includes('![Base64 image preview](data:image/png;base64,'));
+    assert.ok(disabledInlinePngHover?.contents?.value.includes('`image/png`'));
+    assert.ok(!disabledInlinePngHover?.contents?.value.includes('data:image/png'));
 
     // Disable hovers via workspace/didChangeConfiguration
     client.notify('workspace/didChangeConfiguration', {
