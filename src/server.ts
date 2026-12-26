@@ -8,7 +8,7 @@ import {
   executePreviewInBrowser,
   executeSaveAttachment,
 } from './commands.js';
-import { buildDocumentHover } from './hoverHelpers.js';
+import { buildDocumentHover, DEFAULT_LSP_INLINE_IMAGE_FORMATS } from './hoverHelpers.js';
 import { LspTransport } from './lspTransport.js';
 import { MessageType, type JsonRpcRequest, type Position, type Range } from './lspTypes.js';
 import {
@@ -22,6 +22,7 @@ export interface EmailLsSettings {
   hover: {
     enabled: boolean;
     inlineImages: boolean;
+    inlineImageFormats: string[];
   };
   preview: {
     allowRemoteImages: boolean;
@@ -79,7 +80,11 @@ interface WorkspaceSymbolParams {
 const documents = new Map<string, string>();
 let workspaceRoots: string[] = [];
 let settings: EmailLsSettings = {
-  hover: { enabled: true, inlineImages: false },
+  hover: {
+    enabled: true,
+    inlineImages: true,
+    inlineImageFormats: [...DEFAULT_LSP_INLINE_IMAGE_FORMATS],
+  },
   preview: { allowRemoteImages: false },
 };
 let shutdownRequested = false;
@@ -95,6 +100,12 @@ function mergeSettings(raw: unknown): void {
   }
   if (hover && typeof hover.inlineImages === 'boolean') {
     settings.hover.inlineImages = hover.inlineImages;
+  }
+  if (hover && Array.isArray(hover.inlineImageFormats)) {
+    settings.hover.inlineImageFormats = hover.inlineImageFormats
+      .filter((item): item is string => typeof item === 'string')
+      .map((item) => item.trim().toLowerCase())
+      .filter((item) => item.length > 0);
   }
   const preview = obj.preview as Record<string, unknown> | undefined;
   if (preview && typeof preview.allowRemoteImages === 'boolean') {
@@ -140,7 +151,7 @@ const transport = new LspTransport(process.stdin, process.stdout, async (msg: Js
             },
             serverInfo: {
               name: 'email-language-server',
-              version: '0.3.1',
+              version: '0.4.0',
             },
           });
         }
@@ -210,6 +221,7 @@ const transport = new LspTransport(process.stdin, process.stdout, async (msg: Js
             text && p?.position
               ? buildDocumentHover(text, p.position, Date.now(), {
                   inlineImages: settings.hover.inlineImages,
+                  inlineImageFormats: settings.hover.inlineImageFormats,
                 })
               : null;
           transport.sendResponse(id, hover);
