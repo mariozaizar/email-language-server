@@ -1,6 +1,6 @@
 {
   "name": "email-language-server",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "homepage": "https://mariozaizar.github.io/email-language-server/",
   "description": "Editor-agnostic Language Server Protocol (LSP) and Model Context Protocol (MCP) server for RFC 5322, MIME, and MBOX email files",
   "license": "MIT",

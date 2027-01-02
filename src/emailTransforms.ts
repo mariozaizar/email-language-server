@@ -1,5 +1,8 @@
 import * as path from 'node:path';
 import { parseEmailDocument, type EmailHeader, type MimePart } from './emailParser.js';
+import { decodeBytesWithCharset } from './mimeCharset.js';
+
+export { decodeBytesWithCharset } from './mimeCharset.js';
 
 export interface DecodeTextResult {
   ok: boolean;
@@ -38,26 +41,6 @@ const BASE64_CLEAN_RE = /^[A-Za-z0-9+/]+={0,2}$/;
 const CHARSET_PARAM_RE = /\bcharset\s*=\s*(?:"([^"]+)"|([^\s;]+))/i;
 const ENCODED_WORD_RE = /=\?([a-zA-Z0-9_.-]+)(?:\*[a-zA-Z0-9_.-]+)?\?([bBqQ])\?([^?\s]*)\?=/g;
 const ADJACENT_ENCODED_WORDS_RE = /(\?=)[ \t\r\n]+(=\?)/g;
-
-/**
- * Decode raw bytes using a MIME charset name (via Node's ICU TextDecoder)
- * with safe fallback to UTF-8 and Latin-1.
- */
-export function decodeBytesWithCharset(bytes: Uint8Array, charset = 'utf-8'): string {
-  const candidates = [charset.trim().toLowerCase(), 'utf-8', 'latin1'];
-  for (const enc of candidates) {
-    if (!enc) {
-      continue;
-    }
-    try {
-      const decoder = new TextDecoder(enc, { fatal: enc === 'utf-8' });
-      return decoder.decode(bytes);
-    } catch {
-      continue;
-    }
-  }
-  return new TextDecoder('utf-8', { fatal: false }).decode(bytes);
-}
 
 /**
  * Heuristic check for binary payloads (NUL bytes or excessive control bytes)

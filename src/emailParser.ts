@@ -5,6 +5,8 @@
  * so it can be unit-tested directly against the shared fixture corpus.
  */
 
+import { decodeBytesWithCharset } from './mimeCharset.js';
+
 export interface EmailHeader {
   name: string;
   normalizedName: string;
@@ -67,7 +69,7 @@ const MBOX_ENVELOPE_RE =
 const HEADER_START_RE = /^([A-Za-z0-9-]+):([ \t]*)(.*)$/;
 const FOLDED_LINE_RE = /^[ \t]+\S/;
 const BOUNDARY_PARAM_RE = /\bboundary\s*=\s*(?:"([^"\r\n]+)"|([^;\s\r\n]+))/i;
-const FILENAME_PARAM_RE = /\b(?:filename|name)\*?\s*=\s*(?:"([^"\r\n]+)"|([^;\s\r\n]+))/i;
+const MIME_PARAM_RE = /;\s*([^=;\s]+)\s*=\s*(?:"((?:[^"\\\r\n]|\\.)*)"|([^;"\s]+))/g;
 const MESSAGE_ID_RE = /<([^<>\s]+@[^<>\s]+)>/;
 const BASE64_LINE_RE = /^(?:[0-9A-Za-z+/]{4})+(?:[0-9A-Za-z+/]{2}==|[0-9A-Za-z+/]{3}=)?[ \t]*$/;
 
@@ -78,16 +80,65 @@ function extractBoundary(contentTypeValue: string): string | null {
   return match ? (match[1] ?? match[2] ?? null) : null;
 }
 
-function extractFilename(headers: EmailHeader[]): string | null {
-  for (const h of headers) {
-    if (h.normalizedName === 'content-disposition' || h.normalizedName === 'content-type') {
-      const match = FILENAME_PARAM_RE.exec(h.value);
-      if (match) {
-        return match[1] ?? match[2] ?? null;
+function decodeExtendedFilename(value: string): string | null {
+  const charsetEnd = value.indexOf("'");
+  const languageEnd = value.indexOf("'", charsetEnd + 1);
+  if (charsetEnd === -1 || languageEnd === -1) {
+    return value;
+  }
+  if (languageEnd + 1 === value.length) {
+    return null;
+  }
+
+  const bytes: number[] = [];
+  for (let i = languageEnd + 1; i < value.length; i += 1) {
+    if (value[i] === '%') {
+      const octet = value.slice(i + 1, i + 3);
+      if (!/^[0-9a-f]{2}$/i.test(octet)) {
+        return value;
       }
+      bytes.push(Number.parseInt(octet, 16));
+      i += 2;
+    } else {
+      const octet = value.charCodeAt(i);
+      if (octet > 0x7f) {
+        return value;
+      }
+      bytes.push(octet);
     }
   }
-  return null;
+  return decodeBytesWithCharset(Uint8Array.from(bytes), value.slice(0, charsetEnd));
+}
+
+function extractFilename(headers: EmailHeader[]): string | null {
+  let fromDisposition: string | null = null;
+  let fromType: string | null = null;
+  for (const header of headers) {
+    if (header.normalizedName !== 'content-disposition' && header.normalizedName !== 'content-type') {
+      continue;
+    }
+    let plain: string | null = null;
+    let extended: string | null = null;
+    for (const [, key, quoted, unquoted] of header.value.matchAll(MIME_PARAM_RE)) {
+      const value = quoted ?? unquoted;
+      switch (key.toLowerCase()) {
+        case 'filename*':
+        case 'name*':
+          extended ??= value ? decodeExtendedFilename(value) : null;
+          break;
+        case 'filename':
+        case 'name':
+          plain ??= value || null;
+          break;
+      }
+    }
+    if (header.normalizedName === 'content-disposition') {
+      fromDisposition ??= extended ?? plain;
+    } else {
+      fromType ??= extended ?? plain;
+    }
+  }
+  return fromDisposition ?? fromType;
 }
 
 function extractMimeType(contentTypeValue: string): string {

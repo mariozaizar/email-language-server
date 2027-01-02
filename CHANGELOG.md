@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.2] - 2026-12-26
+
+### Fixed
+
+- Decode RFC 2231 `filename*` and `name*` attachment parameters using their declared charset before saving or returning the filename.
+
 ## [0.4.1] - 2026-12-26
 
 ### Changed
@@ -77,7 +83,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Initial Standalone Release (`v0.0.1`)**: Extracted `email-ls` from [`mariozaizar/zed-email`](https://github.com/mariozaizar/zed-email) and renamed to **`email-language-server`** (`dist/email-language-server.cjs`), providing linear-time RFC 5322 / MIME / MBOX parsing, document outline, LSP folding, workspace `Message-ID` search, template completions, hover previews, in-place decoders/encoders, attachment extraction, Mermaid delivery reports, anonymization, and sanitized HTML browser preview.
 
-[Unreleased]: https://github.com/mariozaizar/email-language-server/compare/v0.4.1...HEAD
+[Unreleased]: https://github.com/mariozaizar/email-language-server/compare/v0.4.2...HEAD
+[0.4.2]: https://github.com/mariozaizar/email-language-server/compare/v0.4.1...v0.4.2
 [0.4.1]: https://github.com/mariozaizar/email-language-server/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/mariozaizar/email-language-server/compare/v0.3.1...v0.4.0
 [0.3.1]: https://github.com/mariozaizar/email-language-server/compare/v0.3.0...v0.3.1
